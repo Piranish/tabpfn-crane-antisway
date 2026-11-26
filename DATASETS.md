@@ -51,7 +51,7 @@ Script: `python3 -I data_tools/period_check.py data/tower_crane_mendeley_v2`
 | 170 g cylinder, L = 0.5 | 0.50 m | 1.71 s | 1.41 s | L + 0.23 m |
 | 500 g beam, L = 0.5 | 0.50 m | 1.77 s | 1.41 s | L + 0.28 m |
 
-**What it means.** On real hardware, the textbook model using the logged cable length is wrong in every run. The swing is always slower, as if the rope were 12–17 cm longer (the hook and payload hang below the rope end), and up to 28 cm longer for the beam. The payload's shape changes the period, and the cable-length column can't see that. This is the gap TabPFN is tested on: learning the real period from the crane's own data. It's real evidence for the pitch, not just simulated.
+**What it means.** On real hardware, the textbook model using the logged cable length is wrong in every run. The swing is always slower, as if the rope were 12–17 cm longer (the hook and payload hang below the rope end), and up to 28 cm longer for the beam. The payload's shape changes the period, and the cable-length column can't see that. This is the gap TabPFN is tested on: learning the real period from the crane's own data. It's real evidence, not just simulated.
 
 **Caveat.** This is a quick check: upward zero crossings over the last 40 s of each run, one run per condition. Report it as a preliminary observation.
 
