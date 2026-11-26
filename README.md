@@ -6,7 +6,7 @@ An overhead crane's load keeps swinging after every start and stop. Anti-sway co
 
 | Predicting the swing | Adapting to a new load | Choosing the anti-sway | Still fails |
 |---|---|---|---|
-| **5–7×** closer than physics, 1 s ahead (real lab crane: 0.10 vs 0.50 cm; full size: 0.70 vs 4.7 cm) | **3×** lower error after **5 s** of an unseen load's rows, no retraining (real lab crane) | **−35%** time on 12 new loads; live pick and place **47 s instead of 68 s** per cycle once learned | **timing the set-down alone**: the position is right, but the load still moves at 15 cm/s; early cycles pick wrong settings |
+| **5–7×** closer than physics, 1 s ahead (real lab crane: 0.10 vs 0.50 cm; full size: 0.70 vs 4.7 cm) | **3×** lower error after **5 s** of an unseen load's rows, no retraining (real lab crane) **−39%** time vs anti-sway set for the wrong sling, **but +41% (±16%) slower than an adaptive shaper** tuned to the measured sway period (5 seeds) | **timing the set-down alone**: the position is right, but the load still moves at 15 cm/s; early cycles pick wrong settings |
 
 | The crane | Live forecast | TabPFN chooses the anti-sway | It learns in a few cycles |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ## The idea in four sentences
 
-A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows, but timing the set-down alone does not work.
+A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows. But a fair benchmark shows that **choosing the anti-sway is better left to physics**: a classical shaper tuned to the measured sway period beats it, and timing the set-down alone does not work. TabPFN's value is the forecast and its uncertainty, best as a correction on top of physics.
 
 ## Background
 
@@ -100,6 +100,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | 4 | 81-setting grid; which parameters matter | MuJoCo | `playground_precompute.py`, `influence.py` |
 | 5 | Which inputs can be dropped | offline | `ablation.py` |
 | 6 | TabPFN chooses speed and anti-sway, 12 new loads | closed loop | `mujoco_closed_loop.py` |
+| 6b | Same, 5 seeds, against fair baselines (robust and adaptive shapers) and gradient-boosted trees | closed loop | `benchmark.py` |
 | 7 | Time the set-down instead of killing the swing | offline | `setdown_advisor.py` |
 | 8 | Live pick and place, TabPFN chooses the anti-sway | live window | `live_pick_place.py --auto-tune` |
 
@@ -127,11 +128,26 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | Slow and safe (40%) | 333 s | 130 | 1.5 s | 0 |
 | **TabPFN chooses** | **261 s** | **166** | 7.4 s | 0 |
 
+**6b · Fair baselines, 5 seeds × 12 loads** (mean ± 95% interval; all collision-free). The comparison above uses a shaper set for the wrong sling. A real controller can do better with the **same signal TabPFN gets**, the lift-off sway period:
+
+| Strategy | Time for 12 loads | Moves / h | Max swing |
+|---|---|---|---|
+| Industry anti-sway (ZV, set for 0.5 m) | 432 ± 30 s | 100 | 0.26 m |
+| Slow and safe (40%) | 331 ± 4 s | 131 | 0.08 m |
+| Robust shaper (ZVD), set for 0.5 m | 205 ± 1 s | 210 | 0.07 m |
+| **Adaptive shaper (ZV, measured period)** | **187 ± 5 s** | **231** | 0.11 m |
+| Adaptive + robust (ZVD, measured period) | 211 ± 1 s | 204 | 0.01 m |
+| TabPFN chooses | 264 ± 25 s | 164 | 0.20 m |
+| TabPFN chooses, measured-period shaper allowed | 261 ± 19 s | 166 | 0.20 m |
+| Gradient-boosted trees choose | 277 ± 42 s | 158 | 0.21 m |
+
+Paired per seed, TabPFN takes **+41% ± 16%** longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length beats it. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (results 1–4), not replacing the shaper.
+
 **7 · Timing the set-down.** TabPFN put the touchdown inside ±5 cm on 12/12 moves (physics 4/12), but every early touchdown still moved 13–15 cm/s sideways: not safe. The swing has to be killed.
 
 **8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean **49.6 s** vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
 
-**Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each; no strategy collided, so the gain shown is time, not safety; TabPFN-3.5 weights are non-commercial.
+**Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each except the 5-seed benchmark (6b); a classical adaptive shaper beats TabPFN at choosing the anti-sway; no strategy collided, so the gain shown is time, not safety; TabPFN-3.5 weights are non-commercial.
 
 ## Run the live demo on another machine
 
@@ -147,7 +163,7 @@ Everything the demo needs is in this folder: the code, the cached tables TabPFN 
 
 Options: `./run_live.sh predict` = live forecast only; extra flags are passed through, e.g. `./run_live.sh pick --stopped` (start idle, Enter to begin) or `--manual` (one cycle per Enter).
 
-**Before you go on stage:** start the window 3–5 minutes early and let it run. The first cycles are TabPFN trying settings; from about cycle 5 it keeps the right one, and the cycle table (bottom right) shows the learning. An NVIDIA GPU makes the green forecast ghost smooth. Without one it runs on CPU and the ghost lags; everything else works. On macOS the launcher uses `mjpython`, which MuJoCo's viewer requires.
+**Before a demo:** start the window 3–5 minutes early and let it run. The first cycles are TabPFN trying settings; from about cycle 5 it keeps the right one, and the cycle table (bottom right) shows the learning. An NVIDIA GPU makes the green forecast ghost smooth. Without one it runs on CPU and the ghost lags; everything else works. On macOS the launcher uses `mjpython`, which MuJoCo's viewer requires.
 
 **In the window:** dark blue = real beam; green = TabPFN's predicted position in 1 s; orange = physics model with the typed-in 0.5 m sling. Top left: mode, state, current cycle timer. Top right: both forecasts, the last 1-s check, the anti-sway setting and what's expected for this move (TabPFN prediction, or measured if already tried on this load). Bottom right: every cycle's time, expected → actual wait, placement, OK/MISS.
 
@@ -163,6 +179,7 @@ set -a; . ./.env; set +a; export TABPFN_NO_BROWSER=1       # TABPFN_TOKEN; accep
 MUJOCO_GL=egl .venv/bin/python mujoco_crane.py --check --frame
 MUJOCO_GL=egl .venv/bin/python mujoco_demo.py # fleet data, held-out job, TabPFN, video (~5 min)
 MUJOCO_GL=egl .venv/bin/python mujoco_closed_loop.py   # closed loop, 3 strategies x 12 loads + video (~10 min)
+MUJOCO_GL=egl .venv/bin/python benchmark.py            # fair baselines, 9 strategies x 5 seeds x 12 loads (~15 min)
 MUJOCO_GL=egl .venv/bin/python playground_precompute.py # 81-setting grid + fleet rows (~2 min)
 MUJOCO_GL=egl .venv/bin/python render_clip.py --rope 5.2 --sling 2.8 --payload 0.7 --speed 0.9
 MUJOCO_GL=glfw .venv/bin/python live_crane.py      # LIVE 3D window: TabPFN predicts 1 s ahead in real time
@@ -180,7 +197,8 @@ MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --auto-tune # TabPFN chooses 
 | `real_data.py` | loads the lab-crane runs into 10 Hz rows (12 features, targets +0.5 s / +1.0 s); pendulum baseline |
 | `exp1_real.py`, `exp2_real.py` | real-data experiments; results in `results/*.json` |
 | `mujoco_crane.py`, `mujoco_demo.py` | MuJoCo overhead crane (rail, trolley, rope, hook, slings, beam), demo and video |
-| `mujoco_closed_loop.py` | closed loop: TabPFN chooses speed and anti-sway tuning per move, vs. industry anti-sway |
+| `mujoco_closed_loop.py` | closed loop: TabPFN chooses speed and anti-sway tuning per move, vs. industry anti-sway; ZV and robust ZVD shapers |
+| `benchmark.py` | fair-baseline benchmark: adaptive and robust shapers, TabPFN, gradient-boosted trees, 5 seeds with 95% intervals |
 | `live_pick_place.py` | **live pick and place**: hoist lowers, grabs the beam (weld), lifts, travels, settles, places it in the other bay, releases, repeats; Enter start/stop, 1 auto / 2 manual; ←/→ change the anti-sway's assumed sling (wrong 0.5 m: 69.5 s cycle; right 2.0 m: 47 s) |
 | `live_crane.py` | **live** MuJoCo window: the crane shuttles between bays, TabPFN's 1-s-ahead ghost updates in real time; change rope/sling/payload/speed with keys (Up/Down, PgUp/PgDn, Home/End, Ins/Del) or by typing `rope 5` in the terminal |
 | `playground_precompute.py`, `render_clip.py` | 81-setting grid with precomputed predictions, and an MP4 clip for any parameters |
@@ -188,6 +206,12 @@ MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --auto-tune # TabPFN chooses 
 | `docs/` | `report.html` (the full project report) and `img/` (README pictures) |
 | `data_tools/` | dataset download, the period check (measured vs. textbook pendulum), an xlsx reader |
 | `DATASETS.md` | dataset search and citation |
+
+## Origin and credits
+
+The project started in November 2026 as part of a team hackathon repository with [Jaseelkt007](https://github.com/Jaseelkt007) ([`priorlab_berlin_hack`](https://github.com/Jaseelkt007/priorlab_berlin_hack), branch `crane`); the crane work there was written by [Piranish](https://github.com/Piranish). Further work after the event, by Piranish, in this repository: the standalone project, the fair-baseline benchmark (robust and adaptive input shapers, 5 seeds, 95% intervals), the licence-free gradient-boosting comparison and the revised conclusions.
+
+TabPFN: Hollmann et al., *Accurate predictions on small data with a tabular foundation model*, Nature 2025; model and weights by Prior Labs (TabPFN-3.5, non-commercial licence). Input shaping: Singer & Seering 1990 (ZV and the robust ZVD shaper).
 
 ## Data and credit
 

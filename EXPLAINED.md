@@ -135,7 +135,8 @@ What cranes use today: exact if the length is right, wrong when the sling or the
 | Forecast, new payload (beam), after 5 s of its rows | 0.54 cm (fitted pendulum) | **0.10 cm** (3× better), 90% range holds 91% | real lab crane |
 | Forecast, hidden 2.5 m sling | 4.7 cm | **0.7 cm** | MuJoCo, 27 runs |
 | Forecast, all 81 settings | 2.2 cm | **0.8 cm** | MuJoCo playground |
-| 12 new loads, total time | 403 s | **261 s (−35%)** | MuJoCo closed loop |
+| 12 new loads, total time | 403 s | **261 s (−35%)** | MuJoCo closed loop, vs shaper set for the wrong sling |
+| Same, vs adaptive shaper (measured period), 5 seeds | **187 s** | 264 s (+41%) | MuJoCo benchmark: physics wins |
 | Live pick and place, 9 cycles | about 68 s / cycle | **49.6 s / cycle**, 7 of 9 OK | MuJoCo live |
 
 ```mermaid

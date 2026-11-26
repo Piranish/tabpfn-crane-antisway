@@ -88,7 +88,7 @@ def closed_loop():
     ax.barh(range(3), v, color=[c for _, _, c in names]); ax.set_yticks(range(3)); ax.set_yticklabels([n for _, n, _ in names]); ax.invert_yaxis()
     for i, (k, _, _) in enumerate(names): ax.text(v[i] + 5, i, f"{v[i]:.0f} s · {s[k]['moves_per_hour']:.0f} moves/h", va='center', fontsize=12)
     ax.set_xlim(0, max(v) * 1.35); ax.set_xlabel('time for 12 new loads (s)')
-    ax.set_title('MuJoCo closed loop: 35% faster on 12 new loads', loc='left', fontsize=13); save(fig, 'closed_loop.png')
+    ax.set_title('Closed loop vs a mis-tuned shaper (an adaptive shaper is faster still, see benchmark)', loc='left', fontsize=13); save(fig, 'closed_loop.png')
 
 
 def live():

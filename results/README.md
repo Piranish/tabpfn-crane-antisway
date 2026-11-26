@@ -17,6 +17,7 @@ One file per experiment. "Real" = the Nazarbayev University lab tower crane (CC 
 | `setdown_advisor.json` | timing the set-down instead of killing the swing | MuJoCo | `setdown_advisor.py` |
 | `live_fleet_rows.json` | 3,000 rows from 40 back-and-forth jobs: context for the live forecast | MuJoCo | `live_crane.py` (built on first run) |
 | `pickplace_decision_fleet.json` | 120 commissioning moves: context for the live anti-sway choice | MuJoCo | `live_pick_place.py` (built on first run) |
+| `benchmark.json` | fair-baseline benchmark: 9 strategies x 5 seeds x 12 loads, per seed and mean ± 95% interval, paired change vs adaptive shapers | MuJoCo | `benchmark.py` |
 | `live_runs.json` | live pick-and-place runs (9, 13 and 35 cycles): setting chosen, cycle time, expected vs actual wait, placement | MuJoCo | `live_pick_place.py --auto-tune` |
 
 Figures in `../figures/` are made from these files by `make_figures.py`; README pictures are in `../docs/img/`.
