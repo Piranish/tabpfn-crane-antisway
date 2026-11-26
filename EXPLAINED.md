@@ -27,13 +27,13 @@ flowchart LR
 | Rope (hoist) | 3–7 m, measured | sets how slowly the load swings |
 | Sling (rigging) | 0.5–3 m, **never measured** | the anti-sway guesses it; wrong guess = 20+ s of waiting |
 | Rack clearance | 0.45 m | a bigger swing hits the racks |
-| Set-down rule | within ±5 cm for 1 s | the wait we want to shorten |
+| Set-down rule | within ±5 cm for 1 s | the wait to shorten |
 
-The anti-sway only knows the pendulum someone **typed in**. We want the crane to know how **this** load really swings.
+The anti-sway only knows the pendulum someone **typed in**. The goal: the crane knows how **this** load really swings.
 
 ---
 
-## 2. The questions we answer
+## 2. The questions answered
 
 ```mermaid
 flowchart LR
@@ -149,7 +149,7 @@ flowchart LR
 | Check | Answer |
 |---|---|
 | Real data? | The forecast is checked on a real lab crane; the full-size crane and closed loop are simulation. Every number says which. |
-| Fair opponent? | Physics gets a fitted pendulum length on the lab crane; with the right sling it wins, and we show that. |
+| Fair opponent? | Physics gets a fitted pendulum length on the lab crane; with the right sling it wins, and the results show that. |
 | Fewer inputs? | The forecast needs all 12 (5 nearly double the error); the anti-sway choice is as good with 3 (`ablation.py`). |
 | Safer? | Not shown: nothing collided, so the gain is time. The 99% range is used as a "clear of the racks" rule. |
 | What failed? | Timing the set-down alone: the position was right, but the load still moved at 15 cm/s. |

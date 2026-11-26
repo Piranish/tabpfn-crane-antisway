@@ -2,7 +2,7 @@
 
 **Anti-sway control for overhead cranes with TabPFN · MuJoCo simulation + real lab-crane data · Nov 2026**
 
-An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. We turned the crane's own sensors into a table (one row every 0.1 s) and asked **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later and to choose the anti-sway setting for every load.
+An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later and to choose the anti-sway setting for every load.
 
 | Predicting the swing | Adapting to a new load | Choosing the anti-sway | Still fails |
 |---|---|---|---|
@@ -17,7 +17,7 @@ An overhead crane's load keeps swinging after every start and stop. Anti-sway co
 
 | Page | What it covers | Live | Source |
 |---|---|---|---|
-| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, our implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://claude.ai/artifact/7rjNJLFjPqkE2g74ekxL31) | [`docs/report.html`](docs/report.html) |
+| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://claude.ai/artifact/7rjNJLFjPqkE2g74ekxL31) | [`docs/report.html`](docs/report.html) |
 | **Explained in pictures** | the whole idea in diagrams | | [`EXPLAINED.md`](EXPLAINED.md) |
 | **Result files** | what each file in `results/` is and which script made it | | [`results/README.md`](results/README.md) |
 
@@ -27,7 +27,7 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ## The idea in four sentences
 
-A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. We write those down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows, but timing the set-down alone does not work.
+A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows, but timing the set-down alone does not work.
 
 ## Background
 
@@ -38,9 +38,9 @@ TabPFN (Tabular Prior-data Fitted Network) is a transformer pre-trained once on 
 | | |
 |---|---|
 | Model | TabPFN 3.5 (`n_estimators=1`), run locally on a GTX 1650 laptop GPU |
-| Output | a distribution per prediction; we use quantiles 5 / 50 / 95% (forecast) and 50 / 99% (safety rule) |
+| Output | a distribution per prediction; quantiles used: 5 / 50 / 95% (forecast) and 50 / 99% (safety rule) |
 | Speed | about 130 ms per live forecast; `fit_mode="fit_with_cache"` encodes the context once |
-| What we never do | fine-tune it: its weights never change; adapting means adding rows |
+| Never done | fine-tune it: its weights never change; adapting means adding rows |
 
 ### The crane, real and simulated
 

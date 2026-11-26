@@ -1,7 +1,7 @@
 # Results
 
 One file per experiment. "Real" = the Nazarbayev University lab tower crane (CC BY 4.0, fetched by
-`data_tools/download_dataset.py`, not in git); "MuJoCo" = our simulated overhead crane. All runs one seed unless noted.
+`data_tools/download_dataset.py`, not in git); "MuJoCo" = the simulated overhead crane. All runs one seed unless noted.
 
 | File | What | Data | Produced by |
 |---|---|---|---|

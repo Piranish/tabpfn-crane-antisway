@@ -42,9 +42,13 @@ HIT_PENALTY = 20.0
 HOOK_DROP, LOAD_HALF = 0.3, 0.18      # hook block and half load height (geometry in mujoco_crane)
 
 
-def shaped_state(t, frac, tune_L):
-    """Trapezoid move (speed and accel scaled by frac), ZV-shaped for a pendulum of length tune_L.
-    ZV (Singer & Seering): two half-size copies of the command, half a period apart."""
+# impulse sizes and times (in sway periods). ZV (Singer & Seering 1990): two halves, half a period apart.
+# ZVD: 1/4, 1/2, 1/4 over one period; slower, but tolerates a wrong length (robust shaper).
+SHAPERS = {'zv': ((0.5, 0.5), (0.0, 0.5)), 'zvd': ((0.25, 0.5, 0.25), (0.0, 0.5, 1.0))}
+
+
+def shaped_state(t, frac, tune_L, kind='zv'):
+    """Trapezoid move (speed and accel scaled by frac), input-shaped (SHAPERS[kind]) for a pendulum of length tune_L."""
     v, a = frac * VMAX, frac * AMAX; ta = v / a; T = D / v + ta
     def one(s):
         if s <= 0: return 0.0, 0.0, 0.0
@@ -52,9 +56,9 @@ def shaped_state(t, frac, tune_L):
         if s < T - ta: return 0.5 * a * ta * ta + v * (s - ta), v, 0.0
         if s < T: r = T - s; return D - 0.5 * a * r * r, a * r, -a
         return D, 0.0, 0.0
-    dz = math.pi * math.sqrt(tune_L / mc.G)
-    p1, p2 = one(t), one(t - dz)
-    return tuple(0.5 * (u + w) for u, w in zip(p1, p2)), T + dz
+    Tp = 2 * math.pi * math.sqrt(tune_L / mc.G); A, at = SHAPERS[kind]
+    ps = [one(t - k * Tp) for k in at]
+    return tuple(sum(a * p[i] for a, p in zip(A, ps)) for i in range(3)), T + at[-1] * Tp
 
 
 def period_true(c):
@@ -62,17 +66,22 @@ def period_true(c):
     return 2 * math.pi / w1
 
 
-def simulate_move(c, frac, tune, record=False):
+def measured_tune(c, meas):
+    """Sling length that makes the shaper's pendulum swing with the measured period (what an adaptive shaper does)."""
+    return mc.G * (meas / (2 * math.pi)) ** 2 - c['L1'] - HOOK_DROP - LOAD_HALF
+
+
+def simulate_move(c, frac, tune, record=False, kind='zv'):
     """One job. Returns outcome dict; with record=True also qpos snapshots at 10 Hz for rendering."""
     m, d = mc.make(c); tid = m.body('trolley').id
     M = float(m.body_subtreemass[tid]); kp, kv = M * 25.0, M * 10.0
     tune_L = c['L1'] + HOOK_DROP + tune + LOAD_HALF
-    _, Tm = shaped_state(0.0, frac, tune_L)
+    _, Tm = shaped_state(0.0, frac, tune_L, kind)
     frames, amp, inTol, k, nfr = [], 0.0, 0.0, 0, int(round(0.1 / mc.DT))
     off = lambda: d.site_xpos[0][0] - d.xpos[tid][0]
     while True:
         t = d.time
-        if t < Tm: xr, vr, ar = shaped_state(t, frac, tune_L)[0]
+        if t < Tm: xr, vr, ar = shaped_state(t, frac, tune_L, kind)[0]
         else: xr, vr, ar = D, 0.0, 0.0
         d.ctrl[0] = M * ar + kp * (mc.BAYS[0] + xr - d.qpos[0]) + kv * (vr - d.qvel[0])
         mujoco.mj_step(m, d); k += 1
@@ -91,15 +100,24 @@ def feats(c, meas, frac, tune):
     return [c['L1'], c['m_load'] / 1000, meas, frac, Ts / meas - 1]
 
 
-def decide(ctx, c, meas):
-    from tabpfn import TabPFNRegressor
-    X = np.array([r['x'] for r in ctx]); cands = [(f, t) for f in SPEEDS for t in TUNES]
+def quantiles(model, X, y, Xc, qs):
+    """Predicted quantiles of y for the rows Xc. 'trees' = gradient boosting, the licence-free comparison."""
+    if model == 'tabpfn':
+        from tabpfn import TabPFNRegressor
+        m = TabPFNRegressor(n_estimators=1, fit_mode='fit_with_cache').fit(X, y)
+        return [np.asarray(v) for v in m.predict(Xc, output_type='quantiles', quantiles=qs)]
+    from sklearn.ensemble import GradientBoostingRegressor
+    return [GradientBoostingRegressor(loss='quantile', alpha=q, n_estimators=200, max_depth=3, random_state=0).fit(X, y).predict(Xc) for q in qs]
+
+
+def decide(ctx, c, meas, model='tabpfn', with_measured=False):
+    """with_measured: also offer the shaper tuned to the measured sway period (physics), so the model only picks speed and safety."""
+    X = np.array([r['x'] for r in ctx]); tunes = TUNES + ([measured_tune(c, meas)] if with_measured else [])
+    cands = [(f, t) for f in SPEEDS for t in tunes]
     Xc = np.array([feats(c, meas, f, t) for f, t in cands])
     t0 = time.time()
-    ma = TabPFNRegressor(n_estimators=1, fit_mode='fit_with_cache').fit(X, np.array([r['amp'] for r in ctx]))
-    q50, q99 = (np.asarray(v) for v in ma.predict(Xc, output_type='quantiles', quantiles=[0.5, 0.99]))
-    ms = TabPFNRegressor(n_estimators=1, fit_mode='fit_with_cache').fit(X, np.array([r['settle'] for r in ctx]))
-    s50 = np.asarray(ms.predict(Xc, output_type='median'))
+    q50, q99 = quantiles(model, X, np.array([r['amp'] for r in ctx]), Xc, [0.5, 0.99])
+    s50, = quantiles(model, X, np.array([r['settle'] for r in ctx]), Xc, [0.5])
     wall = time.time() - t0
     rows = []
     for (f, t), a50, a99, s in zip(cands, q50, q99, s50):
@@ -110,13 +128,9 @@ def decide(ctx, c, meas):
     return best, rows, wall
 
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--render-only', action='store_true'); ap.add_argument('--moves', type=int, default=12)
-    a = ap.parse_args()
-    runf = os.path.join(OUT, 'closed_loop_run.json')
-    if a.render_only:
-        render(json.load(open(runf))); return
-    rng = random.Random(7); t0 = time.time()
+def make_world(seed, moves):
+    """150 commissioning moves (short slings, heavy loads) as the starting table, and the new loads to move."""
+    rng = random.Random(seed); t0 = time.time()
     fleet = []
     for _ in range(150):
         c = dict(L1=rng.uniform(3, 6), L2=rng.uniform(0.5, 1.0), m_hook=250.0, m_load=rng.uniform(1000, 3000), beam=rng.uniform(1.0, 2.0))
@@ -124,21 +138,37 @@ def main():
         o = simulate_move(c, f, t); fleet.append(dict(x=feats(c, meas, f, t), amp=o['amp'], settle=o['settle_s']))
     print(f'fleet: {len(fleet)} commissioning moves in {time.time() - t0:.0f} s; hits {sum(r["amp"] > mc.CLEAR for r in fleet)}')
     jobs = []
-    for _ in range(a.moves):
+    for _ in range(moves):
         c = dict(L1=rng.uniform(3, 6), L2=rng.uniform(1.8, 3.0), m_hook=250.0, m_load=rng.uniform(300, 800), beam=rng.uniform(1.5, 2.5))
         jobs.append(dict(c=c, meas=period_true(c) * (1 + 0.03 * rng.gauss(0, 1))))
+    return fleet, jobs
+
+
+def run_decider(fleet, jobs, model='tabpfn', with_measured=False, record=False, quiet=False):
+    """Decide each move with the model, run it, add its real outcome to the table (no retraining)."""
+    ctx = list(fleet); lane = []
+    for k, j in enumerate(jobs):
+        best, rows, wall = decide(ctx, j['c'], j['meas'], model, with_measured)
+        o = simulate_move(j['c'], best['frac'], best['tune'], record=record)
+        lane.append(dict(frac=best['frac'], tune=best['tune'], pred_amp50=best['amp50'], pred_amp99=best['amp99'], pred_settle=best['settle'], cands=rows, decide_s=wall, own_rows=k, **o))
+        ctx.append(dict(x=feats(j['c'], j['meas'], best['frac'], best['tune']), amp=o['amp'], settle=o['settle_s']))
+        if not quiet:
+            print(f'  move {k + 1:2d}: sling {j["c"]["L2"]:.1f} m  chose {int(best["frac"] * 100)}% / tune {best["tune"]:.2f} m  pred swing {best["amp50"]:.2f} (99%: {best["amp99"]:.2f})  actual {o["amp"]:.2f}  settle {o["settle_s"]:.1f} s  {"HIT" if o["hit"] else ""}  ({wall:.0f} s)')
+    return lane
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--render-only', action='store_true'); ap.add_argument('--moves', type=int, default=12)
+    a = ap.parse_args()
+    runf = os.path.join(OUT, 'closed_loop_run.json')
+    if a.render_only:
+        render(json.load(open(runf))); return
+    fleet, jobs = make_world(7, a.moves)
     run = {'jobs': jobs, 'lanes': {}}
     for name, pick in (('industry', lambda j: (1.0, ENTERED)), ('slow', lambda j: (0.4, ENTERED))):
         run['lanes'][name] = [dict(frac=f, tune=t, **simulate_move(j['c'], f, t, record=True)) for j in jobs for f, t in [pick(j)]]
         L = run['lanes'][name]; print(f'{name:8s} total {sum(r["cycle_s"] for r in L):6.0f} s  hits {sum(r["hit"] for r in L)}  mean settle {np.mean([r["settle_s"] for r in L]):.1f} s')
-    ctx = list(fleet); lane = []
-    for k, j in enumerate(jobs):
-        best, rows, wall = decide(ctx, j['c'], j['meas'])
-        o = simulate_move(j['c'], best['frac'], best['tune'], record=True)
-        lane.append(dict(frac=best['frac'], tune=best['tune'], pred_amp50=best['amp50'], pred_amp99=best['amp99'], pred_settle=best['settle'], cands=rows, decide_s=wall, own_rows=k, **o))
-        ctx.append(dict(x=feats(j['c'], j['meas'], best['frac'], best['tune']), amp=o['amp'], settle=o['settle_s']))
-        print(f'  move {k + 1:2d}: sling {j["c"]["L2"]:.1f} m  chose {int(best["frac"] * 100)}% / tune {best["tune"]} m  pred swing {best["amp50"]:.2f} (99%: {best["amp99"]:.2f})  actual {o["amp"]:.2f}  settle {o["settle_s"]:.1f} s  {"HIT" if o["hit"] else ""}  ({wall:.0f} s)')
-    run['lanes']['tabpfn'] = lane
+    lane = run['lanes']['tabpfn'] = run_decider(fleet, jobs, record=True)
     summ = {}
     for name, L in run['lanes'].items():
         summ[name] = dict(total_s=round(sum(r['cycle_s'] for r in L), 1), hits=int(sum(r['hit'] for r in L)), mean_settle_s=round(float(np.mean([r['settle_s'] for r in L])), 1),

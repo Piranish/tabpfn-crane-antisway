@@ -1,6 +1,6 @@
 # Real crane datasets: search results (2026-11-21)
 
-I searched for public overhead, gantry, tower and container crane datasets that record sway. **Only one fits our use case**: a lab tower-crane dataset from Nazarbayev University. It is downloaded into `data/tower_crane_mendeley_v2/`. I found no public overhead-crane (bridge crane) sway dataset.
+A search of public overhead, gantry, tower and container crane datasets that record sway found **only one that fits this project**: a lab tower-crane dataset from Nazarbayev University. It is downloaded into `data/tower_crane_mendeley_v2/`. No public overhead-crane (bridge crane) sway dataset was found.
 
 ## Candidates, checked by opening each page
 
@@ -9,11 +9,11 @@ I searched for public overhead, gantry, tower and container crane datasets that 
 | **[Tower crane trajectories and payload oscillations](https://data.mendeley.com/datasets/x69hyyv3zw/2)** (Alhassan, Arif, Talapiden, Shehu, Haruna, Do; Nazarbayev Univ.; v2, 16 May 2025) | cable length, reference + actual trolley displacement, payload swing angle θ, at 100 Hz for 99 s | 33 runs + time file + ReadMe, 11 MB, `.xlsx` | **CC BY 4.0**, free download (no account; we downloaded it via Mendeley's public API) | **Good**: trolley moves at 8 cable lengths (0.1–0.8 m), 3 payload shapes (ball, cylinder, beam), and hoisting |
 | [Quay crane spreader sway speed X-axis](https://ieee-dataport.org/node/2439) (S. Jakovlev, 2020, Klaipėda container terminal) | sway **speed** only, 10 use cases, plus timestamps; no trolley position, rope length or angle | one `.mat`, 285 KB | CC BY; IEEE login needed (the page is contradictory about whether a subscription is needed) | Weak: real port data, but too few signals |
 | [UCI Container Crane Controller](https://archive.ics.uci.edu/dataset/436/container+crane+controller+data+set) (Ferreira et al., 2016) | 15 rows of speed / angle / power levels | 161 bytes | CC BY 4.0, free | No: a toy fuzzy-control table, not a time series |
-| [MuJoCo MPC for double-pendulum sway on a shipboard crane](https://arxiv.org/abs/2603.16407) (Pang et al., 2026) | a paper, not a dataset; MuJoCo + real hardware | – | the abstract page doesn't state a code or data release | Useful reference for our MuJoCo plan |
+| [MuJoCo MPC for double-pendulum sway on a shipboard crane](https://arxiv.org/abs/2603.16407) (Pang et al., 2026) | a paper, not a dataset; MuJoCo + real hardware | – | the abstract page doesn't state a code or data release | Useful reference for the MuJoCo simulation |
 
-Not usable: the gantry-crane and overhead-crane papers I found show sway only as plots, with no data files.
+Not usable: the gantry-crane and overhead-crane papers found show sway only as plots, with no data files.
 
-## The dataset we downloaded
+## The dataset used
 
 **Files:** `data/tower_crane_mendeley_v2/`
 - `(1)`–`(8)`: trolley motion at fixed L = 0.1 … 0.8 m
@@ -69,6 +69,6 @@ Script: `python3 -I data_tools/period_check.py data/tower_crane_mendeley_v2`
    - pendulum with L_eff fitted on the context runs (the strong physics baseline);
    - gradient-boosted trees.
 6. **TabPFN:** `TabPFNRegressor` with quantiles; report RMSE (rad and cm at the payload), coverage₉₀, and ms per query. Also run experiment B: add 5, 20, 50 rows of the beam run and plot error vs. N.
-7. **Summary line:** "Validated on a real lab crane (Nazarbayev University dataset, CC BY 4.0)", then scale the story up with our MuJoCo overhead-crane sim.
+7. **Summary line:** "Validated on a real lab crane (Nazarbayev University dataset, CC BY 4.0)", then scale the story up with the MuJoCo overhead-crane simulation.
 
 Limit: it's a small lab **tower** crane (cables under 1 m, payloads under 1 kg), not an industrial overhead crane. Say so. The physics of the trolley axis is the same pendulum, but the sizes differ by about 10×.

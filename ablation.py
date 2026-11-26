@@ -4,7 +4,7 @@
 
 A pendulum's next second depends on three things: how the load moves now, how long the pendulum is, and what push
 comes next. The simplified sets keep one or two inputs per thing. "Planned push" = average planned trolley
-acceleration over the next 1 s, derived from columns we already log: 2 * (planned move in 1 s - speed * 1 s).
+acceleration over the next 1 s, derived from columns already logged: 2 * (planned move in 1 s - speed * 1 s).
 Forecast target: load offset (MuJoCo) / swing angle (lab crane) 1 s ahead. Same context rows, same test rows for every set.
 Decision target: settle wait and residual swing per move (5-fold cross-validation on the 120 commissioning moves).
 Output: results/ablation.json
