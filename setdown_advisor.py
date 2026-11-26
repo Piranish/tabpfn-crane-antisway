@@ -1,6 +1,6 @@
 """Set-down advisor (no change to the crane's control): when may the final lowering start?
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl crane/.venv/bin/python crane/setdown_advisor.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl .venv/bin/python setdown_advisor.py
 
 Data: the saved closed-loop moves (results/closed_loop_run.json: 3 strategies x 12 loads, load state at 10 Hz from
 arrival until the crane's own rule confirmed "settled"). Final lowering takes LOWER = 1 s; touchdown is OK if the

@@ -1,7 +1,7 @@
 """Experiment 1 on REAL lab-crane data: predict the swing angle 0.5 s and 1.0 s ahead on held-out runs.
 
-    python3 -I crane/exp1_real.py                  # physics baselines only (standard library)
-    crane/.venv/bin/python crane/exp1_real.py  # + gradient-boosted trees + TabPFN, when installed
+    python3 -I exp1_real.py                  # physics baselines only (standard library)
+    .venv/bin/python exp1_real.py  # + gradient-boosted trees + TabPFN, when installed
     ... --ctx 3000                                     # cap TabPFN context rows (GPU memory); default 3000
 
 Splits (whole runs held out, never random rows: lesson 4):
@@ -13,7 +13,7 @@ Predictors, all on the same context rows:
   fitted    pendulum with L_eff = L + delta and damping zeta, both fitted on the context runs (strong baseline)
   trees     HistGradientBoostingRegressor, retrained per split
   tabpfn    TabPFNRegressor (in-context, no gradient steps), quantiles 0.05 / 0.5 / 0.95
-Results -> crane/results/exp1_real.json (TabPFN predictions cached there too).
+Results -> results/exp1_real.json (TabPFN predictions cached there too).
 """
 import argparse
 import json

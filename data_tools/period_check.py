@@ -1,6 +1,6 @@
 """Measured swing period vs. textbook 2*pi*sqrt(L/g) for the trolley-motion runs.
 
-    python3 -I crane/data_tools/period_check.py crane/data/tower_crane_mendeley_v2
+    python3 -I data_tools/period_check.py data/tower_crane_mendeley_v2
 
 Method: upward zero crossings of theta over the last 40 s of each 99 s run, after the trolley has stopped.
 L_eff = g * (T_meas / 2pi)^2 is the pendulum length that would explain the measured period.

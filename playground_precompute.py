@@ -1,6 +1,6 @@
 """Precompute the explainer page's interactive playground (option A) and the fleet context for render_clip.py (option B).
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl crane/.venv/bin/python crane/playground_precompute.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl .venv/bin/python playground_precompute.py
 
 Grid (3 x 3 x 3 x 3 = 81 MuJoCo runs): rope L1 {3, 4.5, 6} m, sling L2 {0.5, 1.5, 2.5} m, payload {0.5, 1.5, 3} t,
 speed {50, 75, 100} % (speed and acceleration scaled together; no anti-sway). Each run: 2 s hold, one 10 m move, 10 s
@@ -8,7 +8,7 @@ after arrival. Logged at 10 Hz: trolley x, hook and load offset from the trolley
 TabPFN context: 3,000 rows sampled from 40 random fleet jobs spanning the same ranges but never a grid point
 (rope 3-6 m, sling 0.5-2.5 m, 0.5-3 t, 50-100 %). TabPFN predicts the load offset 1 s ahead at every 0.1 s of every
 grid run (quantiles 0.05 / 0.5 / 0.95), plus the single-pendulum physics prediction with a 0.5 m entered sling.
-Outputs: crane/results/playground.json (compact, embedded in docs/report.html), crane/results/fleet_rows.json
+Outputs: results/playground.json (compact, embedded in docs/report.html), results/fleet_rows.json
 """
 import json
 import os

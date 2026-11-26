@@ -1,8 +1,8 @@
-"""Slide-ready figures for the crane pitch, from the saved result files (no simulation, no TabPFN needed).
+"""Figures for the crane project, from the saved result files (no simulation, no TabPFN needed).
 
-    crane/.venv/bin/python crane/make_figures.py      # needs matplotlib (pip install matplotlib)
+    .venv/bin/python make_figures.py      # needs matplotlib (pip install matplotlib)
 
-Writes crane/figures/*.png (1600 px wide, white background, same colours as the explainer page:
+Writes figures/*.png (1600 px wide, white background, same colours as the explainer page:
 teal = TabPFN, orange = physics / industry anti-sway, grey = no anti-sway / slow).
 """
 import json
@@ -105,7 +105,7 @@ def live():
 
 
 def prediction_simple():
-    """One plain comparison for the pitch: how far off the 1-second prediction was, physics vs TabPFN."""
+    """One plain comparison: how far off the 1-second prediction was, physics vs TabPFN."""
     a = J('exp2_real.json')['step1_adaptation_beam']['curve'][3]['+1.0s']        # 5 s of the new load's rows
     e = J('influence.json')['slider_effects']['sling'][-1]                         # hidden 2.5 m sling
     fig, ax = plt.subplots(1, 2, figsize=(13, 4.8))

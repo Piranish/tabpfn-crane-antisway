@@ -1,7 +1,7 @@
 """Real lab-crane data (Nazarbayev University tower crane, Mendeley Data V2, CC BY 4.0) -> TabPFN rows.
 
 Standard library only, so it runs before any environment exists:
-    python3 -I crane/real_data.py            # summary of every trolley run + row counts
+    python3 -I real_data.py            # summary of every trolley run + row counts
 
 Credit: Alhassan, Arif, Talapiden, Shehu, Haruna, Do (2025), doi:10.17632/x69hyyv3zw.2, CC BY 4.0.
 

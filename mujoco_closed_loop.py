@@ -1,6 +1,6 @@
 """Closed loop in MuJoCo: the crane uses TabPFN to DECIDE each move, versus industry anti-sway.
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_closed_loop.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl .venv/bin/python mujoco_closed_loop.py
     ... --render-only     # re-render the video from the saved run
 
 Every move is one job: a freshly hooked load travels 10 m from bay A to bay B and must settle within
@@ -15,7 +15,7 @@ Strategies, on the same 12 new loads (long slings 1.8-3.0 m, light beams; never 
              is added to the table (no retraining).
 Context at the start: 150 simulated commissioning moves on short slings (0.5-1.0 m), heavy loads, random speeds/tunings.
 Row: rope L1, payload (load cell), lift-off sway period (sensor, 3% noise), speed fraction, shaper tuning error.
-Outputs: crane/results/closed_loop.json, closed_loop_run.json (replay), closed_loop.mp4
+Outputs: results/closed_loop.json, closed_loop_run.json (replay), closed_loop.mp4
 """
 import argparse
 import json

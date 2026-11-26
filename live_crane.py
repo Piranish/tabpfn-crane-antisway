@@ -1,6 +1,6 @@
 """LIVE MuJoCo crane with TabPFN predicting where the load will be 1 s ahead, in real time.
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=glfw crane/.venv/bin/python crane/live_crane.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=glfw .venv/bin/python live_crane.py
     ... --rope 4.5 --sling 2.5 --payload 0.5 --speed 1.0      # starting values
     ... --headless 60                                          # no window: run 60 s and print errors (for testing)
 

@@ -1,6 +1,6 @@
 """LIVE pick-and-place crane in MuJoCo with TabPFN predicting the load 1 s ahead.
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=glfw crane/.venv/bin/python crane/live_pick_place.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py
     ... --rope 4.5 --sling 2.0 --payload 0.5 --speed 1.0       # starting values
     ... --headless 120                                          # no window, for testing
 
@@ -181,7 +181,7 @@ def build_decision_fleet(n=120, seed=11):
 
 
 OWN_W = 5                 # weight of this crane's own moves vs commissioning rows (each own row listed 5 times)
-DEC_COLS = [2, 3, 4]      # measured sway period, speed, tuning error: as good as all 5 (crane/ablation.py)
+DEC_COLS = [2, 3, 4]      # measured sway period, speed, tuning error: as good as all 5 (ablation.py)
 
 
 def decide_tune(ctx, L1, payload_t, meas, speed, known=None):

@@ -1,6 +1,6 @@
 """How each input influences the output: measured, for the explainer page's "inputs and outputs" section.
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl crane/.venv/bin/python crane/influence.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl .venv/bin/python influence.py
 
 1. Slider effects (MuJoCo playground, 81 runs from results/playground.json): for each level of rope, sling, payload
    and speed, averaged over the other three sliders: peak load swing, TabPFN error 1 s ahead, physics error.
@@ -8,7 +8,7 @@
    much the mean error grows (cm). Bigger growth = TabPFN relies more on that input.
    a) real lab crane: exp1 split B (context runs 1-8, 10, 11; test = beam run 12), target swing angle +1.0 s
    b) MuJoCo: context = the 3,000 fleet rows; test = 2,000 rows sampled from the 81 playground runs, target offset +1 s
-Output: crane/results/influence.json
+Output: results/influence.json
 """
 import json
 import os

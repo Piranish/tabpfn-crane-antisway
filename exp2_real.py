@@ -1,6 +1,6 @@
 """Experiment 2 on REAL lab-crane data (same dataset and rows as exp1_real.py).
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 crane/.venv/bin/python crane/exp2_real.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 .venv/bin/python exp2_real.py
 
 Step 1 - adaptation curve on the unseen beam payload (run 12), no retraining:
   base context = 3,000 rows sampled from runs 1-8, 10, 11 (exp1 split B)
@@ -12,7 +12,7 @@ Step 1 - adaptation curve on the unseen beam payload (run 12), no retraining:
 Step 2 - physics + TabPFN (residual model), splits A, B, C of exp1:
   TabPFN predicts y - pendulum_fitted(x); prediction = pendulum + TabPFN median, range = pendulum + TabPFN quantiles.
 
-Results -> crane/results/exp2_real.json
+Results -> results/exp2_real.json
 """
 import json
 import os

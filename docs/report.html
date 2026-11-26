@@ -127,16 +127,16 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
 </style>
 
 <nav class="toc" aria-label="Contents"><div class="in">
-<a href="#summary">Summary</a><a href="#priorlabs">Prior Labs &amp; TabPFN</a><a href="#crane">The crane</a><a href="#build">Our implementation</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#next">Improvements</a><a href="#glossary">Glossary</a>
+<a href="#summary">Summary</a><a href="#priorlabs">TabPFN</a><a href="#crane">The crane</a><a href="#build">Our implementation</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#next">Improvements</a><a href="#glossary">Glossary</a>
 </div></nav>
 <div class="wrap">
 
 <!-- ============ SUMMARY ============ -->
 <section class="chap hero" id="summary">
-  <div class="kicker">HackLab #2 Berlin · Prior Labs track “TabPFN for spatial awareness” · 21–22 Nov 2026</div>
+  <div class="kicker">Anti-sway control for overhead cranes with TabPFN · Nov 2026</div>
   <h1>Can a table steady a crane load?</h1>
   <p class="lede">We turned an overhead crane’s motion into a table, one row every 0.1 s, and asked TabPFN, a model that learns from the examples it is shown rather than from training, to predict where the swinging load will be 1 s later and to choose the anti-sway setting for each new load.</p>
-  <div class="meta"><span>Repo <b class="m">Jaseelkt007/priorlab_berlin_hack</b> · branch <b>crane</b></span><span>Real data <b>lab crane, Nazarbayev University</b></span><span>Full size <b>MuJoCo simulation</b></span></div>
+  <div class="meta"><span>Repo <b class="m">Piranish/tabpfn-crane-antisway</b></span><span>Real data <b>lab crane, Nazarbayev University</b></span><span>Full size <b>MuJoCo simulation</b></span></div>
   <div class="tiles">
     <div class="tile"><span class="t" style="color:var(--good)">Predicting the swing</span><span class="v">5–7×</span><span class="l">closer than physics, 1 s ahead, on a load or sling it never saw</span></div>
     <div class="tile"><span class="t" style="color:var(--good)">Adapting to a new load</span><span class="v">3× in 5 s</span><span class="l">lower error after adding 5 s of the new load’s rows, no retraining</span></div>
@@ -155,7 +155,7 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
 
 <!-- ============ PRIOR LABS & TABPFN ============ -->
 <section class="chap" id="priorlabs">
-  <header><span class="num">01</span><h2>Prior Labs and TabPFN</h2></header>
+  <header><span class="num">01</span><h2>TabPFN</h2></header>
   <div class="simple"><span class="kicker">In simple words</span>
     <p>Most AI models must be trained on your data before they can predict anything. TabPFN was trained once by Prior Labs, on millions of made-up tables, to do one thing well: read a table of examples and fill in the answer for a new row, with a range. For a crane, a new load needs no retraining: its rows are simply added to the table.</p></div>
   <div class="sub">
@@ -414,7 +414,7 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
     <div class="card"><div class="h"><b>No safety proof</b><span class="x" style="color:var(--warn)">0 collisions</span></div>No strategy collided, so the gains shown are time, not accidents avoided.</div>
     <div class="card"><div class="h"><b>Slow refits on a laptop</b><span class="x" style="color:var(--ink-3)">≈7 s</span></div>The live forecast video was rendered offline.</div>
     <div class="card"><div class="h"><b>Licence</b><span class="x" style="color:var(--ink-3)">non-commercial</span></div>A product needs a Prior Labs licence.</div>
-    <div class="card"><div class="h"><b>Hackathon time</b><span class="x" style="color:var(--ink-3)">~29 h</span></div>The ideas below were not yet run.</div>
+    <div class="card"><div class="h"><b>Time-boxed</b><span class="x" style="color:var(--ink-3)">~29 h</span></div>The ideas below were not yet run.</div>
   </div>
 </section>
 
@@ -429,7 +429,7 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
     <tr><td class="k">Magnet and grab release</td><td>Predict where a dropped load lands</td><td>new use case</td><td><span class="pill hi">high</span></td><td>medium</td></tr>
     <tr><td class="k">Both swing modes</td><td>Choose between shapers that cancel hook and load swing together</td><td>long slings</td><td><span class="pill md">medium</span></td><td>medium</td></tr>
     <tr><td class="k">Similar rows first</td><td>Fill the context with past rows most like the current load</td><td>new cable lengths</td><td><span class="pill md">medium</span></td><td>medium</td></tr>
-    <tr><td class="k">Faster refits</td><td>H100 or the team’s JAX port, refit during every move</td><td>live forecast</td><td><span class="pill md">medium</span></td><td>low</td></tr>
+    <tr><td class="k">Faster refits</td><td>H100 or a JAX port, refit during every move</td><td>live forecast</td><td><span class="pill md">medium</span></td><td>low</td></tr>
     <tr><td class="k">Loads near the racks</td><td>Test loads that can actually hit, to measure collisions avoided</td><td>safety claim</td><td><span class="pill md">medium</span></td><td>medium</td></tr>
     <tr><td class="k">More runs and seeds</td><td>Repeat each test and report the spread</td><td>evidence</td><td><span class="pill lo">low–medium</span></td><td>low</td></tr>
   </table></div>

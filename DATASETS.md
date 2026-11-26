@@ -42,7 +42,7 @@ Not usable: the gantry-crane and overhead-crane papers I found show sway only as
 
 ## First finding from the real data
 
-Script: `python3 -I crane/data_tools/period_check.py crane/data/tower_crane_mendeley_v2`
+Script: `python3 -I data_tools/period_check.py data/tower_crane_mendeley_v2`
 
 | Run | Cable L | Measured period | Textbook 2π√(L/g) | Length that explains it |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Script: `python3 -I crane/data_tools/period_check.py crane/data/tower_crane_mend
 
 ## How to use it (next steps)
 
-1. **Loader** (`crane/real_data.py`): read the xlsx files (std-lib zip parsing, as in `data_tools/`, or `openpyxl`). Join the time file and label each run with its L, payload and motion type.
+1. **Loader** (`real_data.py`): read the xlsx files (std-lib zip parsing, as in `data_tools/`, or `openpyxl`). Join the time file and label each run with its L, payload and motion type.
 2. **Features:** downsample to 10 Hz (lesson 3, summaries). Then compute θ, θ̇, θ 0.2 s and 0.5 s ago, trolley x, ẋ, ẍ (from x), reference x_r − x, and L.
 3. **Targets:** θ at +0.5 s and +1.0 s (experiment A, forward), and the residual swing amplitude after each trolley stop.
 4. **Held-out splits** (lesson 4):
@@ -69,6 +69,6 @@ Script: `python3 -I crane/data_tools/period_check.py crane/data/tower_crane_mend
    - pendulum with L_eff fitted on the context runs (the strong physics baseline);
    - gradient-boosted trees.
 6. **TabPFN:** `TabPFNRegressor` with quantiles; report RMSE (rad and cm at the payload), coverage₉₀, and ms per query. Also run experiment B: add 5, 20, 50 rows of the beam run and plot error vs. N.
-7. **Pitch line:** "Validated on a real lab crane (Nazarbayev University dataset, CC BY 4.0)", then scale the story up with our MuJoCo overhead-crane sim.
+7. **Summary line:** "Validated on a real lab crane (Nazarbayev University dataset, CC BY 4.0)", then scale the story up with our MuJoCo overhead-crane sim.
 
 Limit: it's a small lab **tower** crane (cables under 1 m, payloads under 1 kg), not an industrial overhead crane. Say so. The physics of the trolley axis is the same pendulum, but the sizes differ by about 10×.

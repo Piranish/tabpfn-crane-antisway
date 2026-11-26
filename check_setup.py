@@ -1,7 +1,7 @@
-"""Pre-flight check for presenting the live crane demo on a new machine. Run it once, well before presenting:
+"""Pre-flight check for running the live crane demo on a new machine. Run it once before the first demo:
 
-    crane/.venv/bin/python crane/check_setup.py          (Linux / macOS)
-    crane\\.venv\\Scripts\\python.exe crane\\check_setup.py  (Windows)
+    .venv/bin/python check_setup.py          (Linux / macOS)
+    .venv\\Scripts\\python.exe check_setup.py  (Windows)
 
 It checks Python, the packages, the GPU, the TabPFN key and licence (and downloads the model weights once, so
 the demo starts fast), the cached tables the demo needs, and MuJoCo physics. It never prints the key.
@@ -23,7 +23,7 @@ def check(name, fn):
 
 
 def load_env():
-    p = os.path.join(os.path.dirname(HERE), '.env')
+    p = os.path.join(HERE, '.env')
     if os.path.exists(p):
         for line in open(p, encoding='utf-8-sig'):
             if '=' in line and not line.lstrip().startswith('#'):
@@ -70,8 +70,8 @@ def main():
         return f'licence OK, weights ready ({time.time() - t0:.0f} s; first run downloads them)'
     check('TabPFN prediction', tabpfn)
 
-    print('\nAll good: start the demo with crane/run_live.sh (Linux/macOS) or crane\\run_live.ps1 (Windows).' if ok else
-          '\nFix the FAIL lines above before presenting.')
+    print('\nAll good: start the demo with run_live.sh (Linux/macOS) or run_live.ps1 (Windows).' if ok else
+          '\nFix the FAIL lines above, then run the demo.')
     sys.exit(0 if ok else 1)
 
 

@@ -1,6 +1,6 @@
 # Can a table steady a crane?
 
-**HackLab #2 Berlin · Prior Labs track "TabPFN for spatial awareness" · 21–22 Nov 2026 · branch `crane`**
+**Anti-sway control for overhead cranes with TabPFN · MuJoCo simulation + real lab-crane data · Nov 2026**
 
 An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. We turned the crane's own sensors into a table (one row every 0.1 s) and asked **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later and to choose the anti-sway setting for every load.
 
@@ -21,7 +21,7 @@ An overhead crane's load keeps swinging after every start and stop. Anti-sway co
 | **Explained in pictures** | the whole idea in diagrams | | [`EXPLAINED.md`](EXPLAINED.md) |
 | **Result files** | what each file in `results/` is and which script made it | | [`results/README.md`](results/README.md) |
 
-Also: dataset search and credit [`DATASETS.md`](DATASETS.md), the Prior Labs lessons [`LESSONS.md`](LESSONS.md).
+Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ---
 
@@ -31,7 +31,7 @@ A crane already measures what a prediction needs: the rope angle, the trolley an
 
 ## Background
 
-### Prior Labs and TabPFN
+### TabPFN
 
 TabPFN (Tabular Prior-data Fitted Network) is a transformer pre-trained once on millions of synthetic tables. Given a table of example rows (the **context**), it predicts a missing column for new rows in a single forward pass, with no training loop and with a full predictive distribution.
 
@@ -133,19 +133,19 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 
 **Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each; no strategy collided, so the gain shown is time, not safety; TabPFN-3.5 weights are non-commercial.
 
-## Present the live demo from another laptop
+## Run the live demo on another machine
 
 Everything the demo needs is in this folder: the code, the cached tables TabPFN reads (`results/live_fleet_rows.json`, `results/pickplace_decision_fleet.json`) and launchers. Only your own TabPFN key stays out of git.
 
-1. **Get the code:** `git clone https://github.com/Jaseelkt007/priorlab_berlin_hack.git && cd priorlab_berlin_hack && git checkout crane`
+1. **Get the code:** `git clone https://github.com/Piranish/tabpfn-crane-antisway.git && cd tabpfn-crane-antisway`
 2. **Install uv** (once): https://docs.astral.sh/uv/getting-started/installation/
 3. **TabPFN key:** log in at https://platform.priorlabs.ai, accept the **TabPFN-3.5** licence, copy your API key, and create `.env` in the repo root containing one line, `TABPFN_TOKEN=yourkey` (no quotes, no `< >`). `.env` is git-ignored.
-4. **Start the demo.** The first run creates `crane/.venv`, installs the packages (needs internet, a few minutes) and downloads the TabPFN weights once.
-   - Linux / macOS: `crane/run_live.sh`
-   - Windows (PowerShell, in the repo folder): `powershell -ExecutionPolicy Bypass -File crane\run_live.ps1`
-5. **Pre-flight check** (after the first start, before presenting): `crane/.venv/bin/python crane/check_setup.py` (Windows: `crane\.venv\Scripts\python.exe crane\check_setup.py`). Every line should say OK.
+4. **Start the demo.** The first run creates `.venv`, installs the packages (needs internet, a few minutes) and downloads the TabPFN weights once.
+   - Linux / macOS: `./run_live.sh`
+   - Windows (PowerShell, in the repo folder): `powershell -ExecutionPolicy Bypass -File run_live.ps1`
+5. **Pre-flight check** (after the first start): `.venv/bin/python check_setup.py` (Windows: `.venv\Scripts\python.exe check_setup.py`). Every line should say OK.
 
-Options: `run_live.sh predict` = live forecast only; extra flags are passed through, e.g. `run_live.sh pick --stopped` (start idle, Enter to begin) or `--manual` (one cycle per Enter).
+Options: `./run_live.sh predict` = live forecast only; extra flags are passed through, e.g. `./run_live.sh pick --stopped` (start idle, Enter to begin) or `--manual` (one cycle per Enter).
 
 **Before you go on stage:** start the window 3–5 minutes early and let it run. The first cycles are TabPFN trying settings; from about cycle 5 it keeps the right one, and the cycle table (bottom right) shows the learning. An NVIDIA GPU makes the green forecast ghost smooth. Without one it runs on CPU and the ghost lags; everything else works. On macOS the launcher uses `mjpython`, which MuJoCo's viewer requires.
 
@@ -154,24 +154,24 @@ Options: `run_live.sh predict` = live forecast only; extra flags are passed thro
 ## Run it
 
 ```sh
-uv venv --python 3.12 crane/.venv
-uv pip install --python crane/.venv/bin/python -r crane/requirements.txt
-python3 -I crane/data_tools/download_dataset.py           # lab-crane data, 11 MB, CC BY 4.0
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+python3 -I data_tools/download_dataset.py           # lab-crane data, 11 MB, CC BY 4.0
 set -a; . ./.env; set +a; export TABPFN_NO_BROWSER=1       # TABPFN_TOKEN; accept the TabPFN-3.5 licence first
-crane/.venv/bin/python crane/exp1_real.py                 # 3 held-out tests, 4 predictors (~2 min)
-crane/.venv/bin/python crane/exp2_real.py                 # adaptation curve + physics+TabPFN (~5 min)
-MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_crane.py --check --frame
-MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_demo.py # fleet data, held-out job, TabPFN, video (~5 min)
-MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_closed_loop.py   # closed loop, 3 strategies x 12 loads + video (~10 min)
-MUJOCO_GL=egl crane/.venv/bin/python crane/playground_precompute.py # 81-setting grid + fleet rows (~2 min)
-MUJOCO_GL=egl crane/.venv/bin/python crane/render_clip.py --rope 5.2 --sling 2.8 --payload 0.7 --speed 0.9
-MUJOCO_GL=glfw crane/.venv/bin/python crane/live_crane.py      # LIVE 3D window: TabPFN predicts 1 s ahead in real time
-MUJOCO_GL=glfw crane/.venv/bin/python crane/live_pick_place.py # LIVE pick and place with anti-sway tuning keys
-MUJOCO_GL=glfw crane/.venv/bin/python crane/live_pick_place.py --manual   # one cycle per Enter; --stopped starts idle
-MUJOCO_GL=glfw crane/.venv/bin/python crane/live_pick_place.py --auto-tune # TabPFN chooses the anti-sway setting (key 3)
+.venv/bin/python exp1_real.py                 # 3 held-out tests, 4 predictors (~2 min)
+.venv/bin/python exp2_real.py                 # adaptation curve + physics+TabPFN (~5 min)
+MUJOCO_GL=egl .venv/bin/python mujoco_crane.py --check --frame
+MUJOCO_GL=egl .venv/bin/python mujoco_demo.py # fleet data, held-out job, TabPFN, video (~5 min)
+MUJOCO_GL=egl .venv/bin/python mujoco_closed_loop.py   # closed loop, 3 strategies x 12 loads + video (~10 min)
+MUJOCO_GL=egl .venv/bin/python playground_precompute.py # 81-setting grid + fleet rows (~2 min)
+MUJOCO_GL=egl .venv/bin/python render_clip.py --rope 5.2 --sling 2.8 --payload 0.7 --speed 0.9
+MUJOCO_GL=glfw .venv/bin/python live_crane.py      # LIVE 3D window: TabPFN predicts 1 s ahead in real time
+MUJOCO_GL=glfw .venv/bin/python live_pick_place.py # LIVE pick and place with anti-sway tuning keys
+MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --manual   # one cycle per Enter; --stopped starts idle
+MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --auto-tune # TabPFN chooses the anti-sway setting (key 3)
 ```
 
-`python3 -I crane/exp1_real.py --no-ml` runs only the physics baselines, with the standard library.
+`python3 -I exp1_real.py --no-ml` runs only the physics baselines, with the standard library.
 
 ## Files
 
@@ -184,10 +184,10 @@ MUJOCO_GL=glfw crane/.venv/bin/python crane/live_pick_place.py --auto-tune # Tab
 | `live_pick_place.py` | **live pick and place**: hoist lowers, grabs the beam (weld), lifts, travels, settles, places it in the other bay, releases, repeats; Enter start/stop, 1 auto / 2 manual; ←/→ change the anti-sway's assumed sling (wrong 0.5 m: 69.5 s cycle; right 2.0 m: 47 s) |
 | `live_crane.py` | **live** MuJoCo window: the crane shuttles between bays, TabPFN's 1-s-ahead ghost updates in real time; change rope/sling/payload/speed with keys (Up/Down, PgUp/PgDn, Home/End, Ins/Del) or by typing `rope 5` in the terminal |
 | `playground_precompute.py`, `render_clip.py` | 81-setting grid with precomputed predictions, and an MP4 clip for any parameters |
-| `make_figures.py` | slide figures in `figures/` from the saved results (no simulation needed) |
+| `make_figures.py` | figures in `figures/` from the saved results (no simulation needed) |
 | `docs/` | `report.html` (the full project report) and `img/` (README pictures) |
 | `data_tools/` | dataset download, the period check (measured vs. textbook pendulum), an xlsx reader |
-| `DATASETS.md`, `LESSONS.md` | dataset search and citation; the four Prior Labs lessons with links |
+| `DATASETS.md` | dataset search and citation |
 
 ## Data and credit
 

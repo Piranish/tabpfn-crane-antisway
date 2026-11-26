@@ -7,3 +7,4 @@ results/mujoco_frames.png
 results/closed_loop_run.json
 .venv/
 __pycache__/
+.env

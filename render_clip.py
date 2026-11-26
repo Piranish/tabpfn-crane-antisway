@@ -1,9 +1,9 @@
 """Option B: render a MuJoCo clip for any rope / sling / payload / speed, with TabPFN's prediction 1 s ahead.
 
     set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl \
-      crane/.venv/bin/python crane/render_clip.py --rope 4.5 --sling 2.5 --payload 0.5 --speed 1.0
+      .venv/bin/python render_clip.py --rope 4.5 --sling 2.5 --payload 0.5 --speed 1.0
     ... --no-tabpfn          # physics only, no TabPFN key needed
-    ... --out my_clip.mp4    # default: crane/results/clip_<params>.mp4
+    ... --out my_clip.mp4    # default: results/clip_<params>.mp4
 
 One move of 10 m (2 s hold before, 10 s after arrival), no anti-sway, speed and acceleration scaled by --speed.
 TabPFN context: the 3,000 fleet rows saved by playground_precompute.py (run that first).

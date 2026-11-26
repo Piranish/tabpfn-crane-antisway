@@ -144,7 +144,7 @@ flowchart LR
     B -->|"measured beats predicted"| C["Cycles 5–9<br/>1.5 m every time<br/>1.0 s wait, all OK"]
 ```
 
-### Checks a judge will ask about
+### Checks a reviewer will ask about
 
 | Check | Answer |
 |---|---|
@@ -165,9 +165,9 @@ flowchart LR
 ## 9. Try it
 
 ```sh
-crane/run_live.sh                      # Linux / macOS: live pick and place, TabPFN chooses the anti-sway
-powershell -File crane\run_live.ps1    # Windows
-crane/.venv/bin/python crane/check_setup.py
+./run_live.sh                      # Linux / macOS: live pick and place, TabPFN chooses the anti-sway
+powershell -File run_live.ps1    # Windows
+.venv/bin/python check_setup.py
 ```
 
 ---

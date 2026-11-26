@@ -1,7 +1,7 @@
 """MuJoCo demo: TabPFN predicts where a crane load will be 1 s ahead, on a load it has never seen,
 adapting by adding that load's own rows to its table while the crane works. Renders an MP4.
 
-    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_demo.py
+    set -a; . ./.env; set +a; TABPFN_NO_BROWSER=1 MUJOCO_GL=egl .venv/bin/python mujoco_demo.py
     ... --no-video        # numbers only
 
 1. Fleet logs (context): 30 simulated jobs on SHORT slings (0.5-1.5 m), heavy beams (1-3 t), rope 3-7 m,
@@ -11,7 +11,7 @@ adapting by adding that load's own rows to its table while the crane works. Rend
    Predict the load offset (load x - trolley x) 1 s ahead for the next 5 s of rows.
 4. Physics baseline: single pendulum with the operator-entered 0.5 m sling, driven by the planned trolley motion.
 5. Video: teal ghost = TabPFN's predicted load position in 1 s (band = 90% range), orange ghost = physics.
-Outputs: crane/results/mujoco_demo.json, crane/results/mujoco_demo.mp4
+Outputs: results/mujoco_demo.json, results/mujoco_demo.mp4
 """
 import argparse
 import json

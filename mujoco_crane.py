@@ -1,10 +1,10 @@
 """MuJoCo overhead crane: rail, trolley (slide joint), rope -> hook -> sling -> beam load (double pendulum
 with a distributed-mass payload), racks either side of two set-down bays.
 
-    MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_crane.py --frame   # render one test frame
-    MUJOCO_GL=egl crane/.venv/bin/python crane/mujoco_crane.py --check   # physics sanity check
+    MUJOCO_GL=egl .venv/bin/python mujoco_crane.py --frame   # render one test frame
+    MUJOCO_GL=egl .venv/bin/python mujoco_crane.py --check   # physics sanity check
 
-Used by crane/mujoco_demo.py (data collection, TabPFN, video).
+Used by mujoco_demo.py (data collection, TabPFN, video).
 Scale: industrial overhead crane (rope 3-7 m, slings 0.5-3 m, hook 250 kg, beam 0.3-3 t).
 """
 import argparse

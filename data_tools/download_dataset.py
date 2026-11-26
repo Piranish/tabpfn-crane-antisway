@@ -1,6 +1,6 @@
-"""Download the lab tower-crane dataset (Mendeley Data V2, CC BY 4.0) into crane/data/tower_crane_mendeley_v2/.
+"""Download the lab tower-crane dataset (Mendeley Data V2, CC BY 4.0) into data/tower_crane_mendeley_v2/.
 
-    python3 -I crane/data_tools/download_dataset.py
+    python3 -I data_tools/download_dataset.py
 
 Credit: Alhassan, A., Arif, S. M. U., Talapiden, K., Shehu, M. A., Haruna, A., Do, T. (2025).
 Trajectories and Payload Oscillations Data of Tower Crane Systems ... Mendeley Data, V2.
