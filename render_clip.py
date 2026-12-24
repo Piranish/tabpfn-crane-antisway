@@ -30,7 +30,8 @@ def main():
     ap.add_argument('--rope', type=float, default=4.5); ap.add_argument('--sling', type=float, default=2.5)
     ap.add_argument('--payload', type=float, default=0.5, help='tonnes'); ap.add_argument('--speed', type=float, default=1.0, help='0.3-1.0')
     ap.add_argument('--beam', type=float, default=2.0); ap.add_argument('--no-tabpfn', action='store_true'); ap.add_argument('--out')
-    a = ap.parse_args()
+    ap.add_argument('--plain', action='store_true', help='crane only: no markers, no text (implies --no-tabpfn)')
+    a = ap.parse_args(); a.no_tabpfn |= a.plain
     c = cond_of(a.rope, a.sling, a.payload); c['beam'] = a.beam; plan = Delayed(a.speed)
     m, d = mc.make(c); tid = m.body('trolley').id
     M = float(m.body_subtreemass[tid]); kp, kv = M * 25.0, M * 10.0
@@ -69,6 +70,7 @@ def main():
 
     for t, q in qs:
         d.qpos[:] = q; mujoco.mj_forward(m, d); r_.update_scene(d, camera='side'); scn = r_.scene
+        if a.plain: w.append_data(r_.render()); continue
         row = byt.get(round(math.floor(t * 10) / 10, 1)); xf = plan.ref(t + H)
         if row:
             box(scn, xf + row['phys'], c['beam'] / 2, 0.3, 0.02, 0.08, (0.77, 0.35, 0.09, 0.85))

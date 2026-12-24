@@ -104,24 +104,6 @@ def live():
     save(fig, 'live_cycles.png')
 
 
-def prediction_simple():
-    """One plain comparison: how far off the 1-second prediction was, physics vs TabPFN."""
-    a = J('exp2_real.json')['step1_adaptation_beam']['curve'][3]['+1.0s']        # 5 s of the new load's rows
-    e = J('influence.json')['slider_effects']['sling'][-1]                         # hidden 2.5 m sling
-    fig, ax = plt.subplots(1, 2, figsize=(13, 4.8))
-    panels = [(ax[0], 'Real lab crane: a load it never saw\n(after watching it for 5 s)', [('physics', a['pendulum_cm'], PHYS), ('standard ML\n(retrained)', a['trees_cm'], GREY), ('TabPFN', a['tabpfn_cm'], TAB)]),
-              (ax[1], 'Full-size crane (MuJoCo):\nsling longer than typed in', [('physics', e['physics_cm'], PHYS), ('TabPFN', e['tabpfn_cm'], TAB)])]
-    for a_, title, bars in panels:
-        x = np.arange(len(bars)); v = [b[1] for b in bars]
-        a_.bar(x, v, color=[b[2] for b in bars], width=0.6)
-        for i, b in enumerate(bars): a_.text(i, b[1] * 1.03, f'{b[1]:.2f} cm' if b[1] < 1 else f'{b[1]:.1f} cm', ha='center', va='bottom', fontsize=15, fontweight='bold', color=b[2])
-        a_.set_xticks(x); a_.set_xticklabels([b[0] for b in bars], fontsize=14); a_.set_ylim(0, max(v) * 1.25); a_.set_yticks([])
-        a_.spines['left'].set_visible(False); a_.set_title(title, fontsize=14, loc='left', color=INK)
-        ratio = bars[0][1] / bars[-1][1]
-        a_.text(len(bars) - 1, max(v) * 1.13, f'{ratio:.0f}× closer than physics', ha='center', fontsize=14, color=TAB, fontweight='bold')
-    fig.suptitle('How far off was the 1-second prediction?  (smaller is better)', x=0.01, ha='left', fontsize=15, color=INK)
-    fig.tight_layout(); save(fig, 'prediction_simple.png')
-
 
 if __name__ == '__main__':
-    antisway(); period(); adaptation(); forecast_by_sling(); closed_loop(); live(); prediction_simple()
+    antisway(); period(); adaptation(); forecast_by_sling(); closed_loop(); live()

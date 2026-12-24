@@ -6,18 +6,24 @@ An overhead crane's load keeps swinging after every start and stop. Anti-sway co
 
 | Predicting the swing | Adapting to a new load | Choosing the anti-sway | Still fails |
 |---|---|---|---|
-| **5–7×** closer than physics, 1 s ahead (real lab crane: 0.10 vs 0.50 cm; full size: 0.70 vs 4.7 cm) | **3×** lower error after **5 s** of an unseen load's rows, no retraining (real lab crane) **−39%** time vs anti-sway set for the wrong sling, **but +41% (±16%) slower than an adaptive shaper** tuned to the measured sway period (5 seeds) | **timing the set-down alone**: the position is right, but the load still moves at 15 cm/s; early cycles pick wrong settings |
+| **~40%** lower 1-s error than a fitted pendulum on an unseen cable length (physics + TabPFN, real lab crane: 0.19 vs 0.34 cm). With a wrong typed-in sling, physics drifts to 4.7 cm and TabPFN stays at 0.7 cm (MuJoCo); with the right sling, physics is slightly better | **0.30 → 0.10 cm** after **5 s** of an unseen load's rows, no retraining (real lab crane) | **−39%** time vs anti-sway set for the wrong sling, **but +41% (±16%) slower than an adaptive shaper** tuned to the measured sway period (5 seeds) | **timing the set-down alone**: the position is right, but the load still moves at 15 cm/s; early cycles pick wrong settings |
 
 | The crane | Live forecast | TabPFN chooses the anti-sway | It learns in a few cycles |
 |---|---|---|---|
 | ![crane](docs/img/crane_scene.jpg) | ![forecast](docs/img/forecast.gif) | ![closed loop](docs/img/closed_loop.jpg) | ![cycles](docs/img/live_cycles.jpg) |
 | MuJoCo overhead crane: trolley, rope, hook, slings, 2 m beam, racks beside two bays | Ghost = TabPFN's predicted load position 1 s ahead, next to the physics model | Left: industry anti-sway set for the wrong sling; right: TabPFN choosing, done in 261 s vs 403 s | Live pick and place: wrong setting in cycle 1, right setting from cycle 5, 7 of 9 OK |
 
+## Video (2 min)
+
+[![Explainer video: the problem, the cause, the tests and the proposed system](docs/img/explainer.jpg)](results/explainer.mp4)
+
+The problem, why anti-sway fails, the tests in MuJoCo and on real lab-crane data, and the proposed system. Narrated; rebuild it with `make_video.py`.
+
 ## Documentation
 
 | Page | What it covers | Live | Source |
 |---|---|---|---|
-| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://claude.ai/artifact/7rjNJLFjPqkE2g74ekxL31) | [`docs/report.html`](docs/report.html) |
+| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html) | [`docs/report.html`](docs/report.html) |
 | **Explained in pictures** | the whole idea in diagrams | | [`EXPLAINED.md`](EXPLAINED.md) |
 | **Result files** | what each file in `results/` is and which script made it | | [`results/README.md`](results/README.md) |
 
@@ -28,6 +34,25 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 ## The idea in four sentences
 
 A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows. But a fair benchmark shows that **choosing the anti-sway is better left to physics**: a classical shaper tuned to the measured sway period beats it, and timing the set-down alone does not work. TabPFN's value is the forecast and its uncertainty, best as a correction on top of physics.
+
+## Proposed system
+
+The results point to one design: **physics controls the swing, TabPFN forecasts it.**
+
+```mermaid
+flowchart LR
+  S[Crane sensors] --> A[Adaptive anti-sway<br/>tuned to the measured swing period]
+  A --> M[Crane motion]
+  S --> P[TabPFN forecast<br/>load in 1 s + 90% range]
+  P --> C{Safety check:<br/>forecast inside the safe zone?}
+  C -- no --> X[Warn the operator<br/>or hold the set-down]
+```
+
+| Part | Evidence | Status |
+|---|---|---|
+| Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed benchmark: 187 s for 12 loads | tested in simulation |
+| TabPFN forecast with 90% range | ~40% lower error than a fitted pendulum on an unseen real-crane cable; 0.30 → 0.10 cm after 5 s of a new load, its 90% range holding 91% of the time | tested on real lab-crane data and in simulation |
+| Safety check on the forecast | not built yet | proposed: the next step, ideally on a full-size crane |
 
 ## Background
 
@@ -182,6 +207,8 @@ MUJOCO_GL=egl .venv/bin/python mujoco_closed_loop.py   # closed loop, 3 strategi
 MUJOCO_GL=egl .venv/bin/python benchmark.py            # fair baselines, 9 strategies x 5 seeds x 12 loads (~15 min)
 MUJOCO_GL=egl .venv/bin/python playground_precompute.py # 81-setting grid + fleet rows (~2 min)
 MUJOCO_GL=egl .venv/bin/python render_clip.py --rope 5.2 --sling 2.8 --payload 0.7 --speed 0.9
+MUJOCO_GL=egl .venv/bin/python render_clip.py --plain --rope 4.5 --sling 2.5 --out results/clip_plain_swing.mp4
+.venv/bin/python make_video.py                 # narrated explainer -> results/explainer.mp4 (needs a Piper voice, see the script)
 MUJOCO_GL=glfw .venv/bin/python live_crane.py      # LIVE 3D window: TabPFN predicts 1 s ahead in real time
 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py # LIVE pick and place with anti-sway tuning keys
 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --manual   # one cycle per Enter; --stopped starts idle
@@ -203,6 +230,7 @@ MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --auto-tune # TabPFN chooses 
 | `live_crane.py` | **live** MuJoCo window: the crane shuttles between bays, TabPFN's 1-s-ahead ghost updates in real time; change rope/sling/payload/speed with keys (Up/Down, PgUp/PgDn, Home/End, Ins/Del) or by typing `rope 5` in the terminal |
 | `playground_precompute.py`, `render_clip.py` | 81-setting grid with precomputed predictions, and an MP4 clip for any parameters |
 | `make_figures.py` | figures in `figures/` from the saved results (no simulation needed) |
+| `make_video.py` | the narrated explainer video `results/explainer.mp4` (Piper TTS voice, photos in `docs/img/real/`) |
 | `docs/` | `report.html` (the full project report) and `img/` (README pictures) |
 | `data_tools/` | dataset download, the period check (measured vs. textbook pendulum), an xlsx reader |
 | `DATASETS.md` | dataset search and citation |
@@ -216,3 +244,7 @@ TabPFN: Hollmann et al., *Accurate predictions on small data with a tabular foun
 ## Data and credit
 
 Lab tower-crane dataset: Alhassan, A., Arif, S. M. U., Talapiden, K., Shehu, M. A., Haruna, A., Do, T. (2025). *Trajectories and Payload Oscillations Data of Tower Crane Systems with varied Payload Masses, Shapes, and Cable Lengths for Machine Learning-Based Control, System Identification, and Industrial Automation*. Mendeley Data, V2. https://doi.org/10.17632/x69hyyv3zw.2, licensed CC BY 4.0. It is not stored in this repo: `data_tools/download_dataset.py` fetches it.
+
+## License
+
+Code: MIT, see [`LICENSE`](LICENSE). Not covered by it: the TabPFN-3.5 weights (Prior Labs, non-commercial licence, not included; downloaded with your own key), the lab-crane dataset (CC BY 4.0, downloaded by `data_tools/download_dataset.py`), and the photos in `docs/img/real/` (CC BY-SA 4.0, see [`CREDITS.md`](docs/img/real/CREDITS.md)); the video `results/explainer.mp4` contains those photos and is shared under CC BY-SA 4.0.

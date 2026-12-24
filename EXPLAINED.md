@@ -5,7 +5,7 @@
 > examples. On a real lab crane it got **3× more accurate after 5 s of a new load**; in a full-size MuJoCo crane the live
 > pick and place learned the right anti-sway setting and ran **27% faster** than the typed-in setting.
 
-Full project report (interactive, all charts): https://claude.ai/artifact/7rjNJLFjPqkE2g74ekxL31 · source [`docs/report.html`](docs/report.html)
+Full project report (interactive, all charts): https://piranish.github.io/tabpfn-crane-antisway/docs/report.html · source [`docs/report.html`](docs/report.html)
 
 ---
 
@@ -173,4 +173,4 @@ powershell -File run_live.ps1    # Windows
 
 ---
 
-Full project report: [`docs/report.html`](docs/report.html) ([live](https://claude.ai/artifact/7rjNJLFjPqkE2g74ekxL31)). Figures: `figures/` (made by `make_figures.py`).
+Full project report: [`docs/report.html`](docs/report.html) ([live](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html)). Figures: `figures/` (made by `make_figures.py`).
