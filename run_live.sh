@@ -13,6 +13,6 @@ uv pip install --python .venv/bin/python -q -r requirements.txt
 [ -f .env ] && { set -a; . ./.env; set +a; }
 [ -n "${TABPFN_TOKEN:-}" ] || { echo "Put TABPFN_TOKEN=<your key> in ./.env (platform.priorlabs.ai, accept the TabPFN-3.5 licence)"; exit 1; }
 export TABPFN_NO_BROWSER=1
-PY=crane/.venv/bin/python
-if [ "$(uname)" = "Darwin" ]; then PY=crane/.venv/bin/mjpython; else export MUJOCO_GL=glfw; fi   # macOS needs mjpython for the viewer
+PY=.venv/bin/python
+if [ "$(uname)" = "Darwin" ]; then PY=.venv/bin/mjpython; else export MUJOCO_GL=glfw; fi   # macOS needs mjpython for the viewer
 if [ "$APP" = "predict" ]; then exec "$PY" live_crane.py "$@"; else exec "$PY" live_pick_place.py --auto-tune "$@"; fi
