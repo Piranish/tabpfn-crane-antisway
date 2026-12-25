@@ -71,13 +71,14 @@ def measured_tune(c, meas):
     return mc.G * (meas / (2 * math.pi)) ** 2 - c['L1'] - HOOK_DROP - LOAD_HALF
 
 
-def simulate_move(c, frac, tune, record=False, kind='zv'):
-    """One job. Returns outcome dict; with record=True also qpos snapshots at 10 Hz for rendering."""
+def simulate_move(c, frac, tune, record=False, kind='zv', extra=0.0):
+    """One job. Returns outcome dict; with record=True also qpos snapshots at 10 Hz for rendering.
+    extra: seconds to keep simulating (and recording) after the settle rule fires, e.g. to check a later touchdown."""
     m, d = mc.make(c); tid = m.body('trolley').id
     M = float(m.body_subtreemass[tid]); kp, kv = M * 25.0, M * 10.0
     tune_L = c['L1'] + HOOK_DROP + tune + LOAD_HALF
     _, Tm = shaped_state(0.0, frac, tune_L, kind)
-    frames, amp, inTol, k, nfr = [], 0.0, 0.0, 0, int(round(0.1 / mc.DT))
+    frames, amp, inTol, k, nfr, done = [], 0.0, 0.0, 0, int(round(0.1 / mc.DT)), None
     off = lambda: d.site_xpos[0][0] - d.xpos[tid][0]
     while True:
         t = d.time
@@ -85,12 +86,13 @@ def simulate_move(c, frac, tune, record=False, kind='zv'):
         else: xr, vr, ar = D, 0.0, 0.0
         d.ctrl[0] = M * ar + kp * (mc.BAYS[0] + xr - d.qpos[0]) + kv * (vr - d.qvel[0])
         mujoco.mj_step(m, d); k += 1
-        if d.time >= Tm:
+        if d.time >= Tm and done is None:
             o = abs(off()); amp = max(amp, o)
             inTol = inTol + mc.DT if o < TOL else 0.0
-            if inTol >= HOLD or d.time - Tm >= CAP: break
+            if inTol >= HOLD or d.time - Tm >= CAP: done = d.time
+        if done is not None and d.time >= done + extra: break
         if record and k % nfr == 0: frames.append(d.qpos.copy().tolist())
-    settle = d.time - Tm
+    settle = done - Tm
     amp = float(amp)
     return dict(move_s=Tm, settle_s=settle, amp=amp, hit=bool(amp > mc.CLEAR), cycle_s=Tm + settle + (HIT_PENALTY if amp > mc.CLEAR else 0.0), frames=frames)
 

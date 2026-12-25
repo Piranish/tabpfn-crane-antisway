@@ -1,0 +1,1700 @@
+{
+ "tol_m": 0.05,
+ "max_touchdown_speed_m_s": 0.05,
+ "lower_s": 1.0,
+ "faults": {
+  "healthy": 1.0,
+  "reads 20% low": 0.8,
+  "reads 25% high": 1.25
+ },
+ "summary": {
+  "healthy": {
+   "arrive": {
+    "unsafe": 5,
+    "held": 0,
+    "mean_wait_s": 0.0
+   },
+   "rule": {
+    "unsafe": 4,
+    "held": 0,
+    "mean_wait_s": 1.4
+   },
+   "physics": {
+    "unsafe": 5,
+    "held": 0,
+    "mean_wait_s": 0.1
+   },
+   "tabpfn": {
+    "unsafe": 6,
+    "held": 0,
+    "mean_wait_s": 0.2
+   },
+   "physics_1s": {
+    "unsafe": 6,
+    "held": 0,
+    "mean_wait_s": 1.1
+   },
+   "tabpfn_1s": {
+    "unsafe": 5,
+    "held": 1,
+    "mean_wait_s": 1.8
+   }
+  },
+  "reads 20% low": {
+   "arrive": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 0.0
+   },
+   "rule": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 29.8
+   },
+   "physics": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 1.1
+   },
+   "tabpfn": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 1.3
+   },
+   "physics_1s": {
+    "unsafe": 3,
+    "held": 9,
+    "mean_wait_s": 30.3
+   },
+   "tabpfn_1s": {
+    "unsafe": 0,
+    "held": 12,
+    "mean_wait_s": 32.6
+   }
+  },
+  "reads 25% high": {
+   "arrive": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 0.0
+   },
+   "rule": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 30.0
+   },
+   "physics": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 0.8
+   },
+   "tabpfn": {
+    "unsafe": 12,
+    "held": 0,
+    "mean_wait_s": 0.7
+   },
+   "physics_1s": {
+    "unsafe": 0,
+    "held": 12,
+    "mean_wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "unsafe": 0,
+    "held": 12,
+    "mean_wait_s": 32.7
+   }
+  }
+ },
+ "moves": [
+  {
+   "fault": "healthy",
+   "load": 1,
+   "sling_m": 2.39,
+   "max_swing_m": 0.029,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.6,
+    "speed_cm_s": 3.8,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.9,
+    "speed_cm_s": 0.8,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.6,
+    "speed_cm_s": 3.8,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.6,
+    "speed_cm_s": 3.8,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.9,
+    "speed_cm_s": 0.8,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.9,
+    "speed_cm_s": 0.8,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 2,
+   "sling_m": 2.37,
+   "max_swing_m": 0.04,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 3.6,
+    "speed_cm_s": 2.2,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 0.4,
+    "speed_cm_s": 5.4,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 3.6,
+    "speed_cm_s": 2.2,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 3.6,
+    "speed_cm_s": 2.2,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 0.4,
+    "speed_cm_s": 5.4,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 0.4,
+    "speed_cm_s": 5.4,
+    "safe": false
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 3,
+   "sling_m": 1.91,
+   "max_swing_m": 0.047,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.5,
+    "speed_cm_s": 5.5,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.1,
+    "speed_cm_s": 3.7,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.5,
+    "speed_cm_s": 5.5,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.5,
+    "speed_cm_s": 5.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.1,
+    "speed_cm_s": 3.7,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.1,
+    "speed_cm_s": 3.7,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 4,
+   "sling_m": 2.68,
+   "max_swing_m": 0.012,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.3,
+    "speed_cm_s": 1.6,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 1.5,
+    "speed_cm_s": 0.9,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.3,
+    "speed_cm_s": 1.6,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.3,
+    "speed_cm_s": 1.6,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 1.5,
+    "speed_cm_s": 0.9,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 1.5,
+    "speed_cm_s": 0.9,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 5,
+   "sling_m": 2.4,
+   "max_swing_m": 0.027,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 3.5,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 2.4,
+    "speed_cm_s": 0.6,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 3.5,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 3.5,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.4,
+    "speed_cm_s": 1.0,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.4,
+    "speed_cm_s": 1.0,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 6,
+   "sling_m": 2.68,
+   "max_swing_m": 0.081,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 8.1,
+    "speed_cm_s": 0.2,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 3.0,
+    "offset_cm": 7.6,
+    "speed_cm_s": 0.3,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 4.0,
+    "speed_cm_s": 7.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.1,
+    "offset_cm": 3.2,
+    "speed_cm_s": 7.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 1.9,
+    "offset_cm": 3.3,
+    "speed_cm_s": 7.4,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 4.8,
+    "offset_cm": 2.6,
+    "speed_cm_s": 7.2,
+    "safe": false
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 7,
+   "sling_m": 2.39,
+   "max_swing_m": 0.051,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 4.6,
+    "speed_cm_s": 2.4,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 1.9,
+    "offset_cm": 3.7,
+    "speed_cm_s": 3.2,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 4.6,
+    "speed_cm_s": 2.4,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.3,
+    "offset_cm": 3.7,
+    "speed_cm_s": 3.6,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 1.0,
+    "speed_cm_s": 5.1,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 1.2,
+    "offset_cm": 0.6,
+    "speed_cm_s": 5.2,
+    "safe": false
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 8,
+   "sling_m": 1.88,
+   "max_swing_m": 0.078,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 6.9,
+    "speed_cm_s": 4.3,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 2.4,
+    "offset_cm": 7.2,
+    "speed_cm_s": 0.5,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.5,
+    "offset_cm": 3.9,
+    "speed_cm_s": 7.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.6,
+    "offset_cm": 3.1,
+    "speed_cm_s": 7.7,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 1.4,
+    "offset_cm": 3.3,
+    "speed_cm_s": 7.4,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 5.2
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 9,
+   "sling_m": 2.88,
+   "max_swing_m": 0.025,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.2,
+    "speed_cm_s": 3.2,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 2.2,
+    "speed_cm_s": 0.9,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.2,
+    "speed_cm_s": 3.2,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.2,
+    "speed_cm_s": 3.2,
+    "safe": true
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.1,
+    "speed_cm_s": 1.2,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.1,
+    "speed_cm_s": 1.2,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 10,
+   "sling_m": 2.05,
+   "max_swing_m": 0.056,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 4.6,
+    "speed_cm_s": 3.8,
+    "safe": true
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 2.0,
+    "offset_cm": 5.0,
+    "speed_cm_s": 1.8,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 4.6,
+    "speed_cm_s": 3.8,
+    "safe": true
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.4,
+    "offset_cm": 2.7,
+    "speed_cm_s": 5.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 0.2,
+    "speed_cm_s": 5.8,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 1.3,
+    "offset_cm": 2.4,
+    "speed_cm_s": 5.1,
+    "safe": false
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 11,
+   "sling_m": 1.84,
+   "max_swing_m": 0.039,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 5.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.3,
+    "speed_cm_s": 1.8,
+    "safe": true
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 5.0,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 0.1,
+    "speed_cm_s": 5.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.3,
+    "speed_cm_s": 1.8,
+    "safe": true
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.3,
+    "speed_cm_s": 1.8,
+    "safe": true
+   }
+  },
+  {
+   "fault": "healthy",
+   "load": 12,
+   "sling_m": 2.0,
+   "max_swing_m": 0.037,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 2.9,
+    "speed_cm_s": 5.2,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 5.3,
+    "speed_cm_s": 0.8,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 2.9,
+    "speed_cm_s": 5.2,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 2.9,
+    "speed_cm_s": 5.2,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 2.2,
+    "offset_cm": 0.6,
+    "speed_cm_s": 5.8,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": false,
+    "wait_s": 2.5,
+    "offset_cm": 1.2,
+    "speed_cm_s": 5.6,
+    "safe": false
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 1,
+   "sling_m": 2.39,
+   "max_swing_m": 0.319,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 30.5,
+    "speed_cm_s": 11.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 15.3,
+    "speed_cm_s": 7.1,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.3,
+    "offset_cm": 10.3,
+    "speed_cm_s": 34.5,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.5,
+    "offset_cm": 3.2,
+    "speed_cm_s": 35.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 2,
+   "sling_m": 2.37,
+   "max_swing_m": 0.218,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 19.3,
+    "speed_cm_s": 13.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 4.3,
+    "speed_cm_s": 13.4,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.3,
+    "offset_cm": 14.0,
+    "speed_cm_s": 21.8,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.8,
+    "offset_cm": 0.9,
+    "speed_cm_s": 28.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 3,
+   "sling_m": 1.91,
+   "max_swing_m": 0.206,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 19.7,
+    "speed_cm_s": 7.2,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 9.7,
+    "speed_cm_s": 0.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.7,
+    "offset_cm": 8.3,
+    "speed_cm_s": 23.1,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 3.5,
+    "speed_cm_s": 24.7,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 29.0,
+    "offset_cm": 3.6,
+    "speed_cm_s": 11.5,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 4,
+   "sling_m": 2.68,
+   "max_swing_m": 0.222,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 20.3,
+    "speed_cm_s": 11.2,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 10.0,
+    "speed_cm_s": 9.4,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.5,
+    "offset_cm": 11.1,
+    "speed_cm_s": 24.1,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.8,
+    "offset_cm": 3.3,
+    "speed_cm_s": 27.3,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 5,
+   "sling_m": 2.4,
+   "max_swing_m": 0.155,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 12.5,
+    "speed_cm_s": 11.9,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 6.5,
+    "speed_cm_s": 6.6,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.3,
+    "offset_cm": 8.0,
+    "speed_cm_s": 17.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.6,
+    "offset_cm": 2.3,
+    "speed_cm_s": 20.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 22.4,
+    "offset_cm": 2.9,
+    "speed_cm_s": 12.1,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 6,
+   "sling_m": 2.68,
+   "max_swing_m": 0.313,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 17.0,
+    "speed_cm_s": 28.4,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 14.3,
+    "speed_cm_s": 9.9,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 2.2,
+    "offset_cm": 7.4,
+    "speed_cm_s": 31.6,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 2.3,
+    "offset_cm": 4.2,
+    "speed_cm_s": 32.1,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 7,
+   "sling_m": 2.39,
+   "max_swing_m": 0.332,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 22.1,
+    "speed_cm_s": 26.9,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 17.5,
+    "speed_cm_s": 2.2,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 2.0,
+    "offset_cm": 8.8,
+    "speed_cm_s": 33.6,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 2.2,
+    "offset_cm": 2.0,
+    "speed_cm_s": 34.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 8,
+   "sling_m": 1.88,
+   "max_swing_m": 0.283,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 24.8,
+    "speed_cm_s": 15.8,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 3.8,
+    "speed_cm_s": 14.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.6,
+    "offset_cm": 7.8,
+    "speed_cm_s": 29.8,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.8,
+    "offset_cm": 1.7,
+    "speed_cm_s": 30.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 9,
+   "sling_m": 2.88,
+   "max_swing_m": 0.241,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 23.4,
+    "speed_cm_s": 6.8,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 13.8,
+    "speed_cm_s": 0.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.7,
+    "offset_cm": 10.7,
+    "speed_cm_s": 26.9,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 2.1,
+    "speed_cm_s": 29.6,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 10,
+   "sling_m": 2.05,
+   "max_swing_m": 0.312,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 27.4,
+    "speed_cm_s": 17.3,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 2.9,
+    "speed_cm_s": 16.9,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.6,
+    "offset_cm": 8.7,
+    "speed_cm_s": 32.7,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.8,
+    "offset_cm": 2.0,
+    "speed_cm_s": 33.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 11,
+   "sling_m": 1.84,
+   "max_swing_m": 0.158,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 13.2,
+    "speed_cm_s": 11.4,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 28.8,
+    "offset_cm": 6.7,
+    "speed_cm_s": 4.4,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.3,
+    "offset_cm": 8.8,
+    "speed_cm_s": 17.2,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.6,
+    "offset_cm": 3.1,
+    "speed_cm_s": 20.1,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": false,
+    "wait_s": 17.9,
+    "offset_cm": 3.6,
+    "speed_cm_s": 11.9,
+    "safe": false
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 31.6
+   }
+  },
+  {
+   "fault": "reads 20% low",
+   "load": 12,
+   "sling_m": 2.0,
+   "max_swing_m": 0.365,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 30.1,
+    "speed_cm_s": 23.3,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 2.4,
+    "speed_cm_s": 20.1,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.6,
+    "offset_cm": 13.8,
+    "speed_cm_s": 37.0,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.9,
+    "offset_cm": 2.2,
+    "speed_cm_s": 39.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 1,
+   "sling_m": 2.39,
+   "max_swing_m": 0.395,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 32.9,
+    "speed_cm_s": 25.8,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 6.8,
+    "speed_cm_s": 22.1,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.1,
+    "speed_cm_s": 44.0,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.9,
+    "offset_cm": 2.1,
+    "speed_cm_s": 44.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 2,
+   "sling_m": 2.37,
+   "max_swing_m": 0.193,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 3.3,
+    "speed_cm_s": 24.8,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 9.0,
+    "speed_cm_s": 4.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.2,
+    "offset_cm": 1.7,
+    "speed_cm_s": 24.8,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.1,
+    "offset_cm": 0.8,
+    "speed_cm_s": 25.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 3,
+   "sling_m": 1.91,
+   "max_swing_m": 0.338,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 15.2,
+    "speed_cm_s": 37.1,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 10.1,
+    "speed_cm_s": 15.0,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.5,
+    "offset_cm": 4.7,
+    "speed_cm_s": 39.9,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.4,
+    "offset_cm": 0.7,
+    "speed_cm_s": 40.6,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 4,
+   "sling_m": 2.68,
+   "max_swing_m": 0.274,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 9.1,
+    "speed_cm_s": 32.3,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 1.8,
+    "speed_cm_s": 18.9,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.4,
+    "offset_cm": 4.3,
+    "speed_cm_s": 33.1,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.2,
+    "offset_cm": 2.5,
+    "speed_cm_s": 33.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 5,
+   "sling_m": 2.4,
+   "max_swing_m": 0.239,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.9,
+    "speed_cm_s": 31.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 12.3,
+    "speed_cm_s": 3.3,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.2,
+    "offset_cm": 4.3,
+    "speed_cm_s": 30.2,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 1.9,
+    "speed_cm_s": 31.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 6,
+   "sling_m": 2.68,
+   "max_swing_m": 0.537,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 53.6,
+    "speed_cm_s": 3.7,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 27.5,
+    "speed_cm_s": 10.4,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.7,
+    "offset_cm": 7.6,
+    "speed_cm_s": 54.4,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.6,
+    "offset_cm": 2.1,
+    "speed_cm_s": 55.2,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 7,
+   "sling_m": 2.39,
+   "max_swing_m": 0.481,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 48.1,
+    "speed_cm_s": 0.9,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 17.2,
+    "speed_cm_s": 20.1,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.6,
+    "offset_cm": 6.7,
+    "speed_cm_s": 49.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.5,
+    "offset_cm": 1.7,
+    "speed_cm_s": 50.0,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 8,
+   "sling_m": 1.88,
+   "max_swing_m": 0.491,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 44.7,
+    "speed_cm_s": 22.8,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 21.7,
+    "speed_cm_s": 8.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.1,
+    "offset_cm": 3.4,
+    "speed_cm_s": 53.0,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.0,
+    "offset_cm": 1.9,
+    "speed_cm_s": 53.3,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 9,
+   "sling_m": 2.88,
+   "max_swing_m": 0.331,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 13.6,
+    "speed_cm_s": 37.6,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 29.9,
+    "offset_cm": 12.9,
+    "speed_cm_s": 17.1,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.5,
+    "offset_cm": 6.4,
+    "speed_cm_s": 39.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.3,
+    "offset_cm": 1.7,
+    "speed_cm_s": 40.5,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 10,
+   "sling_m": 2.05,
+   "max_swing_m": 0.471,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 44.7,
+    "speed_cm_s": 16.7,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 20.3,
+    "speed_cm_s": 10.7,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.2,
+    "offset_cm": 3.2,
+    "speed_cm_s": 50.6,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.1,
+    "offset_cm": 1.9,
+    "speed_cm_s": 50.8,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 11,
+   "sling_m": 1.84,
+   "max_swing_m": 0.267,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 2.8,
+    "speed_cm_s": 34.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 11.5,
+    "speed_cm_s": 3.6,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 0.2,
+    "offset_cm": 4.0,
+    "speed_cm_s": 33.3,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 0.1,
+    "offset_cm": 0.6,
+    "speed_cm_s": 33.9,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  },
+  {
+   "fault": "reads 25% high",
+   "load": 12,
+   "sling_m": 2.0,
+   "max_swing_m": 0.369,
+   "arrive": {
+    "held": false,
+    "wait_s": 0.0,
+    "offset_cm": 35.8,
+    "speed_cm_s": 10.0,
+    "safe": false
+   },
+   "rule": {
+    "held": false,
+    "wait_s": 30.0,
+    "offset_cm": 13.1,
+    "speed_cm_s": 13.3,
+    "safe": false
+   },
+   "physics": {
+    "held": false,
+    "wait_s": 1.3,
+    "offset_cm": 3.8,
+    "speed_cm_s": 39.5,
+    "safe": false
+   },
+   "tabpfn": {
+    "held": false,
+    "wait_s": 1.2,
+    "offset_cm": 0.2,
+    "speed_cm_s": 39.9,
+    "safe": false
+   },
+   "physics_1s": {
+    "held": true,
+    "wait_s": 32.7
+   },
+   "tabpfn_1s": {
+    "held": true,
+    "wait_s": 32.7
+   }
+  }
+ ]
+}
