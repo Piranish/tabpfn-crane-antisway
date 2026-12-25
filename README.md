@@ -33,9 +33,7 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ## The problem
 
-Overhead cranes in factories, warehouses and ports move heavy loads hanging from a rope. Every start and stop makes the load swing like a pendulum. Before the load can be set down, the swing has to die out, so operators wait, slow down or steady the load by hand, and a swinging load can hit racks or people.
-
-**Anti-sway control** (input shaping) cancels the swing by timing the crane's pushes to the pendulum. It only works if it knows the pendulum length, and part of that length, the **sling between the hook and the load, is typed in by hand** and changes with every load. A wrong value leaves the load swinging. Even on a real lab crane, the textbook pendulum model is off in every run.
+**Anti-sway control** (input shaping) splits each push of the crane into two half pushes, timed half a swing apart, so the two swings cancel. The timing comes from the pendulum length: rope, hook and sling. The rope length is known from the hoist, but the **sling between the hook and the load is typed in by hand** and changes with every load. A sling typed in as 0.5 m that is really 2.0 m leaves about 10 cm of swing. Even on a real lab crane, the textbook pendulum model is off in every run: the load swings as if the rope were 12–17 cm longer.
 
 ## The proposed solution
 

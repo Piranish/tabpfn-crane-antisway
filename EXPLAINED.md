@@ -11,6 +11,12 @@ Full project report (interactive, all charts): https://piranish.github.io/tabpfn
 
 ## 1. The problem
 
+Overhead cranes carry heavy loads on a rope through factories, warehouses and ports. Every start and stop makes the load
+swing like a pendulum, and it cannot be set down safely until the swing has died out. Anti-sway control can cancel the
+swing, but only if it knows the length of the rope and the slings, and the sling length is typed in by hand for every
+load. A wrong value leaves the load swinging. The proposed idea: the crane learns the swing from its own sensors and
+forecasts where the load will be one second ahead, as a safety layer, while classical anti-sway keeps control.
+
 ![the crane](results/still_b.png)
 
 ![anti-sway: two half pushes](figures/antisway.png)
@@ -128,7 +134,7 @@ What cranes use today: exact if the length is right, wrong when the sling or the
 
 ---
 
-## 8. Results
+## 8. Observations from the tests
 
 | Test | Physics / industry | TabPFN | Where |
 |---|---|---|---|
@@ -163,7 +169,26 @@ flowchart LR
 
 ---
 
-## 9. Try it
+## 9. What it could achieve, if it holds up
+
+*Goals of the proposed implementation, not results. Each still needs testing on a full-size crane.*
+
+- **Less dependence on typed-in settings:** the forecast reads the swing from motion, so a wrong sling entry would matter less.
+- **An early warning before set-down:** a 1-s forecast with a range could warn or hold before an unsafe touchdown.
+- **New loads without retraining:** an unseen load is handled by adding its rows.
+- **No new hardware:** it uses signals an industrial crane already records.
+- **A safety layer, not a replacement:** classical control keeps the crane; the forecast only advises.
+
+## 10. What is real and what is simulated
+
+| Part | Status |
+|---|---|
+| Forecast on the lab crane | **Real recorded data** (public Nazarbayev University dataset), evaluated offline |
+| Full-size crane, closed loop, benchmark, live pick and place | **Simulated** in MuJoCo |
+| Safety guard against faults | **Not tested yet** |
+| Not done | full-size crane test, live sensor hardware, safety certification |
+
+## 11. Try it
 
 ```sh
 ./run_live.sh                      # Linux / macOS: live pick and place, TabPFN chooses the anti-sway
