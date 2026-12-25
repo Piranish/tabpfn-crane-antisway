@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/26c5d3f7-ae99-4d70-8054-691655fae29e
+
 # Can a table steady a crane?
 
 **Predicting where a crane's swinging load will be one second from now, using data the crane already records.**
