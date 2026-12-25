@@ -289,6 +289,8 @@ The project started in November 2026 as part of a team hackathon repository with
 
 TabPFN: Hollmann et al., *Accurate predictions on small data with a tabular foundation model*, Nature 2025; model and weights by Prior Labs (TabPFN-3.5, non-commercial licence). Input shaping: Singer & Seering 1990 (ZV and the robust ZVD shaper).
 
+Parts of the code and documentation were written with AI assistance (Claude); the design, experiments and conclusions were reviewed by the author.
+
 ## Data and credit
 
 Lab tower-crane dataset: Alhassan, A., Arif, S. M. U., Talapiden, K., Shehu, M. A., Haruna, A., Do, T. (2025). *Trajectories and Payload Oscillations Data of Tower Crane Systems with varied Payload Masses, Shapes, and Cable Lengths for Machine Learning-Based Control, System Identification, and Industrial Automation*. Mendeley Data, V2. https://doi.org/10.17632/x69hyyv3zw.2, licensed CC BY 4.0. It is not stored in this repo: `data_tools/download_dataset.py` fetches it.
