@@ -1,29 +1,27 @@
 # Can a table steady a crane?
 
-**Anti-sway control for overhead cranes with TabPFN · MuJoCo simulation + real lab-crane data · Nov 2026**
+### *A crane already records how its load swings. What if it could read that record one second ahead?*
 
-An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later, and tests whether it can also choose the anti-sway setting for every load. It is exploratory work in progress: the results below are observations from a lab-scale crane and a simulation, not validated performance figures.
+**A proposed forecast layer for overhead-crane anti-sway: TabPFN predicts where the swinging load will be 1 s ahead, with an uncertainty range, from data the crane already records. Physics stays in control.**
 
-| What was built | What was tested | What was observed (this setup) | Open questions |
-|---|---|---|---|
-| A 1-s load forecast with a 90% range, made from the crane's own sensor rows, with no training | the forecast on recorded lab-crane data and in a MuJoCo crane; TabPFN choosing the anti-sway setting in a simulated closed loop; a forecast check at set-down | the forecast followed the swing on lab data and in simulation and took in a new load from a few seconds of its rows; for choosing the anti-sway, a classical adaptive shaper did better; timing the set-down from the forecast alone was not safe | does it hold on a full-size crane? can the forecast work as a safety guard when a sensor or load misbehaves? |
+Personal project, in progress since Nov 2026 · Python · TabPFN · MuJoCo · input shaping
+
+> ### ▶ Explainer video (2 min): [`results/explainer.mp4`](results/explainer.mp4)
+
+<p align="center">
+  <a href="results/explainer.mp4"><img src="docs/img/explainer.jpg" alt="Explainer video: the problem, why anti-sway fails, the tests and the proposed system" width="70%"></a>
+</p>
 
 | The crane | Live forecast | Closed-loop test | Live pick and place |
 |---|---|---|---|
 | ![crane](docs/img/crane_scene.jpg) | ![forecast](docs/img/forecast.gif) | ![closed loop](docs/img/closed_loop.jpg) | ![cycles](docs/img/live_cycles.jpg) |
 | MuJoCo overhead crane: trolley, rope, hook, slings, 2 m beam, racks beside two bays | Ghost = TabPFN's predicted load position 1 s ahead, next to the physics model | Left: industry anti-sway set for the wrong sling; right: TabPFN choosing the setting (simulation) | Live pick and place: wrong setting in cycle 1, right setting from cycle 5, 7 of 9 OK |
 
-## Video (2 min)
-
-[![Explainer video: the problem, the cause, the tests and the proposed system](docs/img/explainer.jpg)](results/explainer.mp4)
-
-The problem, why anti-sway fails, the tests in MuJoCo and on real lab-crane data, and the proposed system. Narrated; rebuild it with `make_video.py`.
-
-## Documentation
+> Proposed implementation, still in progress. The tests use recorded data from a lab-scale crane and a MuJoCo simulation; nothing has run on a full-size crane yet (see [What is real and what is simulated](#what-is-real-and-what-is-simulated)).
 
 | Page | What it covers | Live | Source |
 |---|---|---|---|
-| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the proposed implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html) | [`docs/report.html`](docs/report.html) |
+| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the proposed implementation, the tests on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html) | [`docs/report.html`](docs/report.html) |
 | **Explained in pictures** | the whole idea in diagrams | | [`EXPLAINED.md`](EXPLAINED.md) |
 | **Result files** | what each file in `results/` is and which script made it | | [`results/README.md`](results/README.md) |
 
@@ -31,13 +29,20 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ---
 
-## The idea in four sentences
+## The problem
 
-A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. In this setup it followed the swing more closely than the physics model when the sling length was unknown, and it took in a new load by adding rows. A benchmark with fair baselines shows that **choosing the anti-sway is better left to physics**: a classical shaper tuned to the measured sway period did better, and timing the set-down alone did not work. TabPFN's possible role is the forecast and its uncertainty, as a layer on top of physics.
+Overhead cranes in factories, warehouses and ports move heavy loads hanging from a rope. Every start and stop makes the load swing like a pendulum. Before the load can be set down, the swing has to die out, so operators wait, slow down or steady the load by hand, and a swinging load can hit racks or people.
 
-## Proposed system
+**Anti-sway control** (input shaping) cancels the swing by timing the crane's pushes to the pendulum. It only works if it knows the pendulum length, and part of that length, the **sling between the hook and the load, is typed in by hand** and changes with every load. A wrong value leaves the load swinging. Even on a real lab crane, the textbook pendulum model is off in every run.
 
-The tests so far point to one design worth exploring: **physics controls the swing, TabPFN forecasts it.**
+## The proposed solution
+
+Instead of relying on a typed-in number, use what the crane already measures, and give it a short look into the future: **physics controls the swing, TabPFN forecasts it.**
+
+- **Sense.** Every 0.1 s, the rope angle, the trolley and hoist encoders, the load cell and the crane's own planned move become one row in a table (12 numbers).
+- **Predict.** TabPFN, a model pre-trained once on millions of synthetic tables, reads the crane's past rows as examples and predicts the load position 1 s ahead, with a 90% range. There is no training step: a new load is handled by adding its rows.
+- **Control.** An adaptive anti-sway shaper, tuned to the measured swing period, stays in charge of the crane's motion.
+- **Guard.** The forecast checks whether the load will stay inside the safe zone, and warns the operator or holds the set-down if it will not.
 
 ```mermaid
 flowchart LR
@@ -48,11 +53,38 @@ flowchart LR
   C -- no --> X[Warn the operator<br/>or hold the set-down]
 ```
 
-| Part | Evidence | Status |
+### How the pieces work together
+
+1. **Lift-off.** As the load is lifted, the crane measures its swing period; the adaptive shaper uses it in place of the typed-in sling length.
+2. **Every 0.1 s during the move.** The newest sensor row goes to TabPFN together with the crane's earlier rows; TabPFN returns where the load will be in 1 s and how sure it is.
+3. **Before set-down.** If the forecast range leaves the safe zone, the set-down is held or the operator is warned; otherwise the crane continues as normal.
+4. **After every move.** The real outcome is added to the table, so the next forecast for this load has more of its own examples.
+
+### Why a tabular foundation model
+
+- **No training loop:** the weights never change; adapting to a new load means adding rows, which takes a few seconds of data.
+- **Uncertainty built in:** every prediction comes as a distribution, so a safety check can use a range instead of a single guess.
+- **Small data:** a crane produces a few thousand rows, not millions; TabPFN is built for tables of that size.
+- **No typed-in sling:** the sling length is never an input; the model reads it from how the load moves.
+
+## What it could achieve, if it holds up
+
+*Goals of the proposed implementation, not results. Each one still needs testing on a full-size crane.*
+
+- **Less dependence on typed-in settings:** the forecast reads the swing from motion, so a wrong or missing sling entry would matter less.
+- **An early warning before set-down:** a 1-s forecast with a range could warn or hold before an unsafe touchdown.
+- **New loads without retraining:** a load the system has never seen is handled by adding its rows.
+- **No new hardware:** it uses signals an industrial crane already records.
+- **A safety layer, not a replacement:** classical control keeps the crane; the forecast only advises.
+
+### Status of each part
+
+| Part | What was tested | Status |
 |---|---|---|
 | Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed simulation benchmark | tested in simulation |
-| TabPFN forecast with 90% range | followed the swing on recorded lab-crane data and in simulation, and took in a new load from 5 s of its rows (results 1–4) | tested on real lab-crane data and in simulation |
+| TabPFN forecast with 90% range | followed the swing on recorded lab-crane data and in simulation, and took in a new load from 5 s of its rows (observations 1–4) | tested on recorded lab-crane data and in simulation |
 | Safety check on the forecast | as a speed-up on top of adaptive anti-sway: no gain. 8 of 12 loads are already settled on arrival; on the other 4, early release saves ~1.5 s each but only 1 of 4 touches down below 5 cm/s (physics gate: 2 of 4) | keep it as a guard (warn or hold), not a speed-up; the guard against faults (wrong period sensor, gusts) is not tested yet |
+| TabPFN choosing the anti-sway setting | 5-seed closed-loop benchmark against classical shapers | a classical adaptive shaper did better; not part of the proposed design |
 
 ## Background
 
@@ -129,7 +161,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | 7 | Time the set-down instead of killing the swing; `--adaptive`: same gates on top of the adaptive shaper | offline | `setdown_advisor.py` |
 | 8 | Live pick and place, TabPFN chooses the anti-sway | live window | `live_pick_place.py --auto-tune` |
 
-## Results
+## Observations from the tests
 
 *Observations from this setup (recorded lab-crane data and a MuJoCo simulation), not validated on a full-size crane.*
 
@@ -168,13 +200,25 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | TabPFN chooses, measured-period shaper allowed | 261 ± 19 s | 166 | 0.20 m |
 | Gradient-boosted trees choose | 277 ± 42 s | 158 | 0.21 m |
 
-Paired per seed, TabPFN took +41% ± 16% longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length was faster. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (results 1–4), not replacing the shaper.
+Paired per seed, TabPFN took +41% ± 16% longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length was faster. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (observations 1–4), not replacing the shaper.
 
 **7 · Timing the set-down.** TabPFN put the touchdown inside ±5 cm on 12/12 moves (physics 4/12), but every early touchdown still moved 13–15 cm/s sideways: not safe. The swing has to be killed. On top of the adaptive shaper (`--adaptive`, same 12 loads) there is little left to gain: 8 of 12 loads are settled on arrival, and on the other 4 the forecast gate saves 6.2 s in total but only 1 of 4 touchdowns is below 5 cm/s (physics with the measured period: 7.1 s, 2 of 4). The forecast's role at set-down is a guard, not a speed-up.
 
 **8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean 49.6 s vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
 
 **Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each except the 5-seed benchmark (6b); a classical adaptive shaper did better than TabPFN at choosing the anti-sway; no strategy collided, so the differences shown are time, not safety; TabPFN-3.5 weights are non-commercial.
+
+## What is real and what is simulated
+
+| | Status |
+|---|---|
+| Forecast on the lab crane | **Real recorded data** from a lab-scale tower crane (public Nazarbayev University dataset, CC BY 4.0), evaluated offline; not run live on that crane |
+| Full-size overhead crane | **Simulated** in MuJoCo (rail, trolley, rope, hook, slings, beam, racks) |
+| Closed loop, benchmark, set-down tests, live pick and place | **Simulated** in MuJoCo |
+| Anti-sway shapers (ZV, ZVD) | standard published methods (Singer & Seering 1990), implemented in the simulation |
+| Safety guard against faults (wrong period sensor, gusts) | **Not tested yet** |
+| Not done | full-size crane test, live sensor hardware, any safety certification |
+| Explainer video | narrated with a text-to-speech voice (Piper); real-world crane photos from Wikimedia Commons (CC BY-SA 4.0) |
 
 ## Run the live demo on another machine
 
@@ -250,3 +294,7 @@ Lab tower-crane dataset: Alhassan, A., Arif, S. M. U., Talapiden, K., Shehu, M. 
 ## License
 
 Code: MIT, see [`LICENSE`](LICENSE). Not covered by it: the TabPFN-3.5 weights (Prior Labs, non-commercial licence, not included; downloaded with your own key), the lab-crane dataset (CC BY 4.0, downloaded by `data_tools/download_dataset.py`), and the photos in `docs/img/real/` (CC BY-SA 4.0, see [`CREDITS.md`](docs/img/real/CREDITS.md)); the video `results/explainer.mp4` contains those photos and is shared under CC BY-SA 4.0.
+
+---
+
+<p align="center"><b><i>Physics keeps control. The forecast looks one second ahead.</i></b></p>
