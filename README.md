@@ -9,6 +9,12 @@ This project explores a different idea: let the crane learn the swing from its o
 Personal project, in progress since Nov 2026 · tested on recorded data from a small lab crane and on a full-size crane in the MuJoCo physics simulator · Python · TabPFN · MuJoCo
 
 > ### ▶ Explainer video (2 min): [watch in the browser](https://piranish.github.io/tabpfn-crane-antisway/results/explainer.mp4)
+>
+> 
+
+https://github.com/user-attachments/assets/f6f51880-5eaf-4d79-bb7c-df5b5acb7475
+
+
 
 <p align="center">
   <a href="https://piranish.github.io/tabpfn-crane-antisway/results/explainer.mp4"><img src="docs/img/explainer.jpg" alt="Explainer video: the problem, why anti-sway fails, the tests and the proposed system" width="70%"></a>
