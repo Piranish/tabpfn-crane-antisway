@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|
 | Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed benchmark: 187 s for 12 loads | tested in simulation |
 | TabPFN forecast with 90% range | ~40% lower error than a fitted pendulum on an unseen real-crane cable; 0.30 → 0.10 cm after 5 s of a new load, its 90% range holding 91% of the time | tested on real lab-crane data and in simulation |
-| Safety check on the forecast | not built yet | proposed: the next step, ideally on a full-size crane |
+| Safety check on the forecast | as a speed-up on top of adaptive anti-sway: no gain. 8 of 12 loads are already settled on arrival; on the other 4, early release saves ~1.5 s each but only 1 of 4 touches down below 5 cm/s (physics gate: 2 of 4) | keep it as a guard (warn or hold), not a speed-up; the guard against faults (wrong period sensor, gusts) is not tested yet |
 
 ## Background
 
@@ -126,7 +126,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | 5 | Which inputs can be dropped | offline | `ablation.py` |
 | 6 | TabPFN chooses speed and anti-sway, 12 new loads | closed loop | `mujoco_closed_loop.py` |
 | 6b | Same, 5 seeds, against fair baselines (robust and adaptive shapers) and gradient-boosted trees | closed loop | `benchmark.py` |
-| 7 | Time the set-down instead of killing the swing | offline | `setdown_advisor.py` |
+| 7 | Time the set-down instead of killing the swing; `--adaptive`: same gates on top of the adaptive shaper | offline | `setdown_advisor.py` |
 | 8 | Live pick and place, TabPFN chooses the anti-sway | live window | `live_pick_place.py --auto-tune` |
 
 ## Results
@@ -168,7 +168,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 
 Paired per seed, TabPFN takes **+41% ± 16%** longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length beats it. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (results 1–4), not replacing the shaper.
 
-**7 · Timing the set-down.** TabPFN put the touchdown inside ±5 cm on 12/12 moves (physics 4/12), but every early touchdown still moved 13–15 cm/s sideways: not safe. The swing has to be killed.
+**7 · Timing the set-down.** TabPFN put the touchdown inside ±5 cm on 12/12 moves (physics 4/12), but every early touchdown still moved 13–15 cm/s sideways: not safe. The swing has to be killed. On top of the adaptive shaper (`--adaptive`, same 12 loads) there is little left to gain: 8 of 12 loads are settled on arrival, and on the other 4 the forecast gate saves 6.2 s in total but only 1 of 4 touchdowns is below 5 cm/s (physics with the measured period: 7.1 s, 2 of 4). The forecast's role at set-down is a guard, not a speed-up.
 
 **8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean **49.6 s** vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
 

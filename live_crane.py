@@ -63,8 +63,9 @@ class Mover:
     def done(self, t): return self.t0 is not None and t >= self.t0 + self.T
 
 
-def physics_pred(f, mover, t, L1):
-    L = L1 + 0.3 + ENTERED_SLING + 0.18
+def physics_pred(f, mover, t, L1, L=None):
+    """L: pendulum length; default = rope + the operator-entered sling (what industry anti-sway assumes)."""
+    L = L or L1 + 0.3 + ENTERED_SLING + 0.18
     th = math.asin(max(-0.99, min(0.99, f['off'] / L))); w = f['doff'] / L / max(0.2, math.cos(th)); dt = 0.005
     for k in range(int(H / dt)):
         a = mover.state(t + k * dt)[2]; w += (-(mc.G / L) * math.sin(th) - (a / L) * math.cos(th)) * dt; th += w * dt

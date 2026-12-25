@@ -1,0 +1,267 @@
+{
+ "tol_m": 0.05,
+ "lower_s": 1.0,
+ "max_touchdown_speed_m_s": 0.05,
+ "hold_rows": 5,
+ "summary": {
+  "adaptive": {
+   "physics": {
+    "fired": 4,
+    "moves": 12,
+    "saved_s": 7.1,
+    "ok": 2,
+    "pos_ok": 4,
+    "bad": 2,
+    "median_speed_cm_s": 5.55
+   },
+   "tabpfn": {
+    "fired": 4,
+    "moves": 12,
+    "saved_s": 6.2,
+    "ok": 1,
+    "pos_ok": 4,
+    "bad": 3,
+    "median_speed_cm_s": 6.6
+   },
+   "physics_hold": {
+    "fired": 4,
+    "moves": 12,
+    "saved_s": 5.5,
+    "ok": 1,
+    "pos_ok": 4,
+    "bad": 3,
+    "median_speed_cm_s": 6.85
+   },
+   "tabpfn_hold": {
+    "fired": 4,
+    "moves": 12,
+    "saved_s": 4.6,
+    "ok": 2,
+    "pos_ok": 4,
+    "bad": 2,
+    "median_speed_cm_s": 5.55
+   },
+   "tabpfn_1s": {
+    "fired": 0,
+    "moves": 12,
+    "saved_s": 0,
+    "ok": 0,
+    "pos_ok": 0,
+    "bad": 0,
+    "median_speed_cm_s": null
+   }
+  }
+ },
+ "moves": {
+  "adaptive": [
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 17.3,
+    "physics": {
+     "start_s": 15.5,
+     "saved_s": 1.8,
+     "touchdown_offset_cm": 4.0,
+     "touchdown_speed_cm_s": 7.3,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn": {
+     "start_s": 15.6,
+     "saved_s": 1.7,
+     "touchdown_offset_cm": 3.2,
+     "touchdown_speed_cm_s": 7.8,
+     "ok": false,
+     "pos_ok": true
+    },
+    "physics_hold": {
+     "start_s": 15.9,
+     "saved_s": 1.4,
+     "touchdown_offset_cm": 0.8,
+     "touchdown_speed_cm_s": 8.4,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn_hold": {
+     "start_s": 16.0,
+     "saved_s": 1.3,
+     "touchdown_offset_cm": 0.1,
+     "touchdown_speed_cm_s": 8.4,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 16.1,
+    "physics": {
+     "start_s": 14.4,
+     "saved_s": 1.7,
+     "touchdown_offset_cm": 4.6,
+     "touchdown_speed_cm_s": 2.4,
+     "ok": true,
+     "pos_ok": true
+    },
+    "tabpfn": {
+     "start_s": 14.7,
+     "saved_s": 1.4,
+     "touchdown_offset_cm": 3.7,
+     "touchdown_speed_cm_s": 3.6,
+     "ok": true,
+     "pos_ok": true
+    },
+    "physics_hold": {
+     "start_s": 14.8,
+     "saved_s": 1.3,
+     "touchdown_offset_cm": 3.3,
+     "touchdown_speed_cm_s": 4.0,
+     "ok": true,
+     "pos_ok": true
+    },
+    "tabpfn_hold": {
+     "start_s": 15.1,
+     "saved_s": 1.0,
+     "touchdown_offset_cm": 2.0,
+     "touchdown_speed_cm_s": 2.3,
+     "ok": true,
+     "pos_ok": true
+    },
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 16.6,
+    "physics": {
+     "start_s": 14.8,
+     "saved_s": 1.8,
+     "touchdown_offset_cm": 3.9,
+     "touchdown_speed_cm_s": 7.3,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn": {
+     "start_s": 14.9,
+     "saved_s": 1.7,
+     "touchdown_offset_cm": 3.1,
+     "touchdown_speed_cm_s": 7.7,
+     "ok": false,
+     "pos_ok": true
+    },
+    "physics_hold": {
+     "start_s": 15.2,
+     "saved_s": 1.4,
+     "touchdown_offset_cm": 0.7,
+     "touchdown_speed_cm_s": 8.2,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn_hold": {
+     "start_s": 15.3,
+     "saved_s": 1.3,
+     "touchdown_offset_cm": 0.1,
+     "touchdown_speed_cm_s": 8.2,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 16.0,
+    "physics": {
+     "start_s": 14.2,
+     "saved_s": 1.8,
+     "touchdown_offset_cm": 4.6,
+     "touchdown_speed_cm_s": 3.8,
+     "ok": true,
+     "pos_ok": true
+    },
+    "tabpfn": {
+     "start_s": 14.6,
+     "saved_s": 1.4,
+     "touchdown_offset_cm": 2.7,
+     "touchdown_speed_cm_s": 5.5,
+     "ok": false,
+     "pos_ok": true
+    },
+    "physics_hold": {
+     "start_s": 14.6,
+     "saved_s": 1.4,
+     "touchdown_offset_cm": 2.7,
+     "touchdown_speed_cm_s": 5.5,
+     "ok": false,
+     "pos_ok": true
+    },
+    "tabpfn_hold": {
+     "start_s": 15.0,
+     "saved_s": 1.0,
+     "touchdown_offset_cm": 0.4,
+     "touchdown_speed_cm_s": 2.9,
+     "ok": true,
+     "pos_ok": true
+    },
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   },
+   {
+    "today_s": 0.0,
+    "physics": null,
+    "tabpfn": null,
+    "physics_hold": null,
+    "tabpfn_hold": null,
+    "tabpfn_1s": null
+   }
+  ]
+ }
+}

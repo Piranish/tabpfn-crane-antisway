@@ -15,6 +15,7 @@ One file per experiment. "Real" = the Nazarbayev University lab tower crane (CC 
 | `ablation.json` | fewer inputs: forecast (12 → 4) and anti-sway choice (5 → 2) | real + MuJoCo | `ablation.py` |
 | `closed_loop.json`, `closed_loop.mp4` | TabPFN chooses speed and anti-sway on 12 new loads vs industry anti-sway and slow-and-safe (`closed_loop_run.json`, the replay, is local only) | MuJoCo | `mujoco_closed_loop.py` |
 | `setdown_advisor.json` | timing the set-down instead of killing the swing | MuJoCo | `setdown_advisor.py` |
+| `setdown_adaptive.json` | the same set-down gates on top of the adaptive shaper (proposed system) | MuJoCo | `setdown_advisor.py --adaptive` |
 | `live_fleet_rows.json` | 3,000 rows from 40 back-and-forth jobs: context for the live forecast | MuJoCo | `live_crane.py` (built on first run) |
 | `pickplace_decision_fleet.json` | 120 commissioning moves: context for the live anti-sway choice | MuJoCo | `live_pick_place.py` (built on first run) |
 | `benchmark.json` | fair-baseline benchmark: 9 strategies x 5 seeds x 12 loads, per seed and mean ± 95% interval, paired change vs adaptive shapers | MuJoCo | `benchmark.py` |

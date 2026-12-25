@@ -28,7 +28,15 @@ TOL, LOWER, VMAX_TD, HOLD_N = 0.05, 1.0, 0.05, 5   # tolerance m, lowering s, ma
 
 def main():
     from tabpfn import TabPFNRegressor
-    run = json.load(open(os.path.join(OUT, 'closed_loop_run.json')))
+    runf, outf = os.path.join(OUT, 'closed_loop_run.json'), 'setdown_advisor.json'
+    if '--adaptive' in sys.argv or not os.path.exists(runf):
+        # proposed system: adaptive ZV shaper (measured period) controls, the forecast only gates the set-down
+        import mujoco_closed_loop as cl
+        _, jobs = cl.make_world(7, 12)                                         # the same seed-7 loads as the saved run
+        run = dict(jobs=jobs, lanes={'adaptive': [cl.simulate_move(j['c'], 1.0, cl.measured_tune(j['c'], j['meas']), record=True) for j in jobs]})
+        outf = 'setdown_adaptive.json'
+    else:
+        run = json.load(open(runf))
     fleet = json.load(open(os.path.join(OUT, 'live_fleet_rows.json')))
     model = TabPFNRegressor(n_estimators=1, fit_mode='fit_with_cache').fit(np.array([[r['f'][k] for k in FEAT] for r in fleet]), np.array([r['y'] for r in fleet]))
     res = {}
@@ -47,7 +55,8 @@ def main():
                 out.append(dict(today_s=0.0, **{w: None for w in WHO})); continue
             F = [features(hist[k - 39:k + 1], mover, k * 0.1, c, 1) for k in ks]
             lo, md, hi = (np.asarray(v) for v in model.predict(np.array([[f[x] for x in FEAT] for f in F]), output_type='quantiles', quantiles=[0.05, 0.5, 0.95]))
-            ph = [physics_pred(f, mover, k * 0.1, c['L1']) for f, k in zip(F, ks)]
+            Lp = mc.G * (j['meas'] / (2 * np.pi)) ** 2 if lane == 'adaptive' else None   # fair physics: the measured period
+            ph = [physics_pred(f, mover, k * 0.1, c['L1'], Lp) for f, k in zip(F, ks)]
             today = (len(trace) - 1) * 0.1                                     # the crane's own rule fired here
             def first(ok, hold=1):
                 for n_, (k, g) in enumerate(zip(ks, ok)):
@@ -67,7 +76,7 @@ def main():
                              ok=sum(o[who]['ok'] for o in out if o[who]), pos_ok=sum(o[who]['pos_ok'] for o in out if o[who]), bad=sum(not o[who]['ok'] for o in out if o[who]),
                              median_speed_cm_s=float(np.median([o[who]['touchdown_speed_cm_s'] for o in out if o[who]])) if any(o[who] for o in out) else None) for who in WHO}
             for lane, out in res.items()}
-    json.dump(dict(tol_m=TOL, lower_s=LOWER, max_touchdown_speed_m_s=VMAX_TD, hold_rows=HOLD_N, summary=summ, moves=res), open(os.path.join(OUT, 'setdown_advisor.json'), 'w'), indent=1)
+    json.dump(dict(tol_m=TOL, lower_s=LOWER, max_touchdown_speed_m_s=VMAX_TD, hold_rows=HOLD_N, summary=summ, moves=res), open(os.path.join(OUT, outf), 'w'), indent=1)
 
 
 if __name__ == '__main__':
