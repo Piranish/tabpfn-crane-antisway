@@ -2,7 +2,7 @@
 
 **Anti-sway control for overhead cranes with TabPFN · MuJoCo simulation + real lab-crane data · Nov 2026**
 
-An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later and to choose the anti-sway setting for every load.
+An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later, and tests whether it can also choose the anti-sway setting for every load.
 
 | Predicting the swing | Adapting to a new load | Choosing the anti-sway | Still fails |
 |---|---|---|---|

@@ -135,7 +135,7 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
 <section class="chap hero" id="summary">
   <div class="kicker">Anti-sway control for overhead cranes with TabPFN · Nov 2026</div>
   <h1>Can a table steady a crane load?</h1>
-  <p class="lede">This project turns an overhead crane’s motion into a table, one row every 0.1 s, and asks TabPFN, a model that learns from the examples it is shown rather than from training, to predict where the swinging load will be 1 s later and to choose the anti-sway setting for each new load.</p>
+  <p class="lede">This project turns an overhead crane’s motion into a table, one row every 0.1 s, and asks TabPFN, a model that learns from the examples it is shown rather than from training, to predict where the swinging load will be 1 s later, and tests whether it can also choose the anti-sway setting for each new load.</p>
   <div class="meta"><span>Repo <b class="m">Piranish/tabpfn-crane-antisway</b></span><span>Real data <b>lab crane, Nazarbayev University</b></span><span>Full size <b>MuJoCo simulation</b></span></div>
   <div class="tiles">
     <div class="tile"><span class="t" style="color:var(--good)">Predicting the swing</span><span class="v">~40%</span><span class="l">lower 1-s error than a fitted pendulum on an unseen real-crane cable (physics + TabPFN)</span></div>
