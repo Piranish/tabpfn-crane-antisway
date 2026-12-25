@@ -1,10 +1,12 @@
 # Can a table steady a crane?
 
-### *A crane already records how its load swings. What if it could read that record one second ahead?*
+**Predicting where a crane's swinging load will be one second from now, using data the crane already records.**
 
-**A proposed forecast layer for overhead-crane anti-sway: TabPFN predicts where the swinging load will be 1 s ahead, with an uncertainty range, from data the crane already records. Physics stays in control.**
+Overhead cranes carry heavy loads on a rope through factories, warehouses and ports. Every time the crane starts or stops, the load swings like a pendulum, and it cannot be set down safely until the swing has died out. Cranes have *anti-sway* control to cancel the swing, but it only works if someone types in the correct length of the rope and the slings that hold the load, and that length changes with every load. When the number is wrong, the load keeps swinging: the crane waits, the operator slows down, or someone steadies the load by hand, and a swinging load can hit shelving or people.
 
-Personal project, in progress since Nov 2026 · Python · TabPFN · MuJoCo · input shaping
+This project explores a different idea: let the crane learn the swing from its own sensor readings and **forecast where the load will be one second ahead**, so it can warn or wait before an unsafe set-down. The forecast uses **TabPFN**, an AI model that learns from a table of examples instead of being trained. The crane's normal anti-sway control stays in charge; the forecast is an extra safety layer on top.
+
+Personal project, in progress since Nov 2026 · tested on recorded data from a small lab crane and on a full-size crane in the MuJoCo physics simulator · Python · TabPFN · MuJoCo
 
 > ### ▶ Explainer video (2 min): [`results/explainer.mp4`](results/explainer.mp4)
 
