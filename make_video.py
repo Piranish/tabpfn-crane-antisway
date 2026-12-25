@@ -249,8 +249,8 @@ SCENES = [
                     ('Every start and stop:\nthe load swings like a pendulum', GOLD),
                     ('Operators wait for it to settle,\nor it hits people and racks', ORANGE)]), 0.55),
       (still(p('docs/img/real/cranes_container_lift.jpg'), zoom=0.015, cover=True), 0.45)], None),
-    ('THE PROJECT', 'A forecast layer for crane anti-sway, built from data the crane already records',
-     "This project builds a forecast layer for crane anti-sway. Can the crane's own sensor data predict the swing before it happens?",
+    ('THE PROJECT', 'A proposed forecast layer for crane anti-sway, using data the crane already records',
+     "This project explores a proposed forecast layer for crane anti-sway. Can the crane's own sensor data predict the swing before it happens?",
      [(over(dim(p('docs/img/crane_scene.jpg'), 0.22), title_card), 1)], None),
     ('WHY ANTI-SWAY FAILS', 'Anti-sway needs the pendulum length, and the sling part is typed in by hand',
      'Anti-sway control can cancel the swing, but only if it knows the rope and sling length. '

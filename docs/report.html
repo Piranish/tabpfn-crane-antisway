@@ -433,7 +433,7 @@ footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--lin
     <tr><td class="k">Full-size overhead crane</td><td><b>Simulated</b> in MuJoCo (rail, trolley, rope, hook, slings, beam, racks)</td></tr>
     <tr><td class="k">Closed loop, benchmark, set-down tests, live pick and place</td><td><b>Simulated</b> in MuJoCo</td></tr>
     <tr><td class="k">Anti-sway shapers (ZV, ZVD)</td><td>standard published methods (Singer &amp; Seering 1990), implemented in the simulation</td></tr>
-    <tr><td class="k">Safety guard against faults</td><td><b>Simulated</b>, one fault type (period sensor reading 20% low or 25% high, 36 moves, <span class="m">fault_guard.py</span>): a guard needing the TabPFN forecast inside ±5 cm for 1 s held all 24 faulty moves, the same guard on physics let 3 through, and today’s settle rule also held; a single-instant forecast check failed on all 24. Gusts and other faults not tested.</td></tr>
+    <tr><td class="k">Safety guard against faults</td><td><b>Simulated</b>, 144 moves over 3 seeds (<span class="m">fault_guard.py</span>): period sensor reading 20% low or 25% high, and a gust. A single forecast check failed; with a 1-s hold and a speed check, the TabPFN guard held all 72 faulty-sensor moves (physics guard: 3 unsafe), the physics guard was safer with a healthy sensor (2 vs 7 of 36 unsafe), and no strategy handled a gust during lowering.</td></tr>
     <tr><td class="k">Not done</td><td>full-size crane test, live sensor hardware, any safety certification</td></tr>
   </table></div>
 </section>

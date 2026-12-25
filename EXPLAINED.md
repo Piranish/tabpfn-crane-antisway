@@ -185,7 +185,7 @@ flowchart LR
 |---|---|
 | Forecast on the lab crane | **Real recorded data** (public Nazarbayev University dataset), evaluated offline |
 | Full-size crane, closed loop, benchmark, live pick and place | **Simulated** in MuJoCo |
-| Safety guard against faults | **Simulated**, one fault type (period sensor 20% low / 25% high): the TabPFN 1-s guard held all 24 faulty moves, the physics guard let 3 through, today's settle rule also held; gusts not tested |
+| Safety guard against faults | **Simulated** (144 moves): with a speed check the TabPFN guard held all faulty-sensor moves, physics let 3 through; with a healthy sensor physics was safer; no strategy handled a gust during lowering |
 | Not done | full-size crane test, live sensor hardware, safety certification |
 
 ## 11. Try it

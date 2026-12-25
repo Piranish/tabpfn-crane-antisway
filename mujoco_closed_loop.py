@@ -71,10 +71,11 @@ def measured_tune(c, meas):
     return mc.G * (meas / (2 * math.pi)) ** 2 - c['L1'] - HOOK_DROP - LOAD_HALF
 
 
-def simulate_move(c, frac, tune, record=False, kind='zv', extra=0.0):
+def simulate_move(c, frac, tune, record=False, kind='zv', extra=0.0, gust=None):
     """One job. Returns outcome dict; with record=True also qpos snapshots at 10 Hz for rendering.
-    extra: seconds to keep simulating (and recording) after the settle rule fires, e.g. to check a later touchdown."""
-    m, d = mc.make(c); tid = m.body('trolley').id
+    extra: seconds to keep simulating (and recording) after the settle rule fires, e.g. to check a later touchdown.
+    gust: optional (start s after arrival, duration s, force N) pushing the load along the rail."""
+    m, d = mc.make(c); tid = m.body('trolley').id; lid = m.body('load').id
     M = float(m.body_subtreemass[tid]); kp, kv = M * 25.0, M * 10.0
     tune_L = c['L1'] + HOOK_DROP + tune + LOAD_HALF
     _, Tm = shaped_state(0.0, frac, tune_L, kind)
@@ -85,6 +86,7 @@ def simulate_move(c, frac, tune, record=False, kind='zv', extra=0.0):
         if t < Tm: xr, vr, ar = shaped_state(t, frac, tune_L, kind)[0]
         else: xr, vr, ar = D, 0.0, 0.0
         d.ctrl[0] = M * ar + kp * (mc.BAYS[0] + xr - d.qpos[0]) + kv * (vr - d.qvel[0])
+        if gust: d.xfrc_applied[lid, 0] = gust[2] if Tm + gust[0] <= t < Tm + gust[0] + gust[1] else 0.0
         mujoco.mj_step(m, d); k += 1
         if d.time >= Tm and done is None:
             o = abs(off()); amp = max(amp, o)

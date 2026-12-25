@@ -83,7 +83,7 @@ flowchart LR
 |---|---|---|
 | Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed simulation benchmark | tested in simulation |
 | TabPFN forecast with 90% range | followed the swing on recorded lab-crane data and in simulation, and took in a new load from 5 s of its rows (observations 1–4) | tested on recorded lab-crane data and in simulation |
-| Safety check on the forecast | as a speed-up on top of adaptive anti-sway: no gain. 8 of 12 loads are already settled on arrival; on the other 4, early release saves ~1.5 s each but only 1 of 4 touches down below 5 cm/s (physics gate: 2 of 4) | keep it as a guard (warn or hold), not a speed-up. With a faulty period sensor, a guard that needs the TabPFN forecast inside ±5 cm for 1 s held all 24 faulty moves (physics guard: 3 of 24 unsafe), the same outcome as today's settle rule, which also held them (observation 9) |
+| Safety check on the forecast | as a speed-up on top of adaptive anti-sway: no gain. 8 of 12 loads are already settled on arrival; on the other 4, early release saves ~1.5 s each but only 1 of 4 touches down below 5 cm/s (physics gate: 2 of 4) | keep it as a guard (warn or hold), not a speed-up. Fault tests (observation 9): with a speed check, the TabPFN guard held all 72 faulty-sensor moves (physics guard: 3 unsafe, settle rule: 4 unsafe); with a healthy sensor the physics guard was safer (2 vs 7 of 36 unsafe); a gust during lowering defeated every strategy |
 | TabPFN choosing the anti-sway setting | 5-seed closed-loop benchmark against classical shapers | a classical adaptive shaper did better; not part of the proposed design |
 
 ## Background
@@ -160,7 +160,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | 6b | Same, 5 seeds, against fair baselines (robust and adaptive shapers) and gradient-boosted trees | closed loop | `benchmark.py` |
 | 7 | Time the set-down instead of killing the swing; `--adaptive`: same gates on top of the adaptive shaper | offline | `setdown_advisor.py` |
 | 8 | Live pick and place, TabPFN chooses the anti-sway | live window | `live_pick_place.py --auto-tune` |
-| 9 | Safety guard with a faulty sway-period sensor (reads 20% low / 25% high), 36 moves | offline, MuJoCo | `fault_guard.py` |
+| 9 | Safety guard under faults: period sensor reads 20% low / 25% high, or a gust; 3 seeds, 144 moves | offline, MuJoCo | `fault_guard.py` |
 
 ## Observations from the tests
 
@@ -207,7 +207,18 @@ Paired per seed, TabPFN took +41% ± 16% longer than the adaptive ZV shaper and 
 
 **8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean 49.6 s vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
 
-**9 · Guard against a faulty period sensor** (`fault_guard.py`; 12 loads × healthy / reads 20% low / reads 25% high, simulation). With a faulty sensor the adaptive shaper leaves a 15–54 cm swing that barely decays, and lowering on arrival was unsafe on all 24 faulty moves (safe = within ±5 cm and below 5 cm/s at touchdown). Checking the 1-s forecast at a single instant also failed on all 24: a large swing passes the centre twice per period, so the check opens and the load lands moving fast. When the forecast must stay inside ±5 cm for 1 s in a row, the TabPFN guard held all 24 faulty moves (0 unsafe; the operator takes over), while the same guard on the physics forecast, which uses the faulty period, let 3 of 24 through. Today's settle rule also never confirmed a settled load within 30 s, so here the TabPFN guard matched it rather than adding safety. With a healthy sensor no guard reduced unsafe touchdowns (settle rule 4 of 12, TabPFN 1-s guard 5 of 12, most just over the 5 cm/s limit). One seed, one fault type; gusts not tested.
+**9 · Guard under faults** (`fault_guard.py`; 12 loads × 3 seeds × 4 conditions = 144 moves, simulation). Conditions: healthy period sensor, sensor reads 20% low, reads 25% high, and a gust (a 1-s push on the load 0.5–2.5 s after arrival). Safe touchdown = within ±5 cm and below 5 cm/s after a 1-s lowering. Unsafe touchdowns out of 36 per condition (held = never released; the operator takes over):
+
+| Strategy | Healthy | 20% low | 25% high | Gust |
+|---|---|---|---|---|
+| Lower on arrival | 12 | 36 | 36 | 11 |
+| Today's settle rule (±5 cm for 1 s) | 13 | 2 (34 held) | 2 (34 held) | 14 |
+| Physics forecast, single check | 12 | 36 | 36 | 10 |
+| TabPFN forecast, single check | 13 | 36 | 36 | 11 |
+| Physics forecast, inside ±5 cm for 1 s + speed check | 2 (6 held) | 3 (33 held) | 0 (36 held) | 7 (7 held) |
+| TabPFN forecast, inside ±5 cm for 1 s + speed check | 7 (5 held) | 0 (36 held) | 0 (36 held) | 9 (5 held) |
+
+Observed: a single forecast check is not a guard, because a large swing passes the centre twice per period. Holding for 1 s and checking the forecast speed made both forecasts much safer. With a faulty period sensor the TabPFN guard held all 72 moves while the physics guard, which uses the faulty period, let 3 through; with a healthy sensor the physics guard was safer (2 vs 7 unsafe, most of TabPFN's just over 5 cm/s). A gust that arrives after a strategy has released still lands the load unsafely: no strategy here handles it, which would need a check during the lowering itself. Three seeds, simulation only.
 
 **Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each except the 5-seed benchmark (6b); a classical adaptive shaper did better than TabPFN at choosing the anti-sway; no strategy collided, so the differences shown are time, not safety; TabPFN-3.5 weights are non-commercial.
 
@@ -219,7 +230,7 @@ Paired per seed, TabPFN took +41% ± 16% longer than the adaptive ZV shaper and 
 | Full-size overhead crane | **Simulated** in MuJoCo (rail, trolley, rope, hook, slings, beam, racks) |
 | Closed loop, benchmark, set-down tests, live pick and place | **Simulated** in MuJoCo |
 | Anti-sway shapers (ZV, ZVD) | standard published methods (Singer & Seering 1990), implemented in the simulation |
-| Safety guard against faults | **Simulated**, one fault type: period sensor reading 20% low or 25% high (36 moves, observation 9); gusts and other faults not tested yet |
+| Safety guard against faults | **Simulated**: wrong period sensor and gusts, 3 seeds, 144 moves (observation 9); gusts not handled by any strategy |
 | Not done | full-size crane test, live sensor hardware, any safety certification |
 | Explainer video | narrated with a text-to-speech voice (Piper); real-world crane photos from Wikimedia Commons (CC BY-SA 4.0) |
 
@@ -262,7 +273,7 @@ MUJOCO_GL=glfw .venv/bin/python live_crane.py      # LIVE 3D window: TabPFN pred
 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py # LIVE pick and place with anti-sway tuning keys
 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --manual   # one cycle per Enter; --stopped starts idle
 MUJOCO_GL=glfw .venv/bin/python live_pick_place.py --auto-tune # TabPFN chooses the anti-sway setting (key 3)
-MUJOCO_GL=egl .venv/bin/python fault_guard.py      # safety guard with a faulty period sensor, 36 moves (~5 min)
+MUJOCO_GL=egl .venv/bin/python fault_guard.py      # safety guard under faults (wrong period sensor, gust), 144 moves (~20 min)
 ```
 
 `python3 -I exp1_real.py --no-ml` runs only the physics baselines, with the standard library.
@@ -275,7 +286,7 @@ MUJOCO_GL=egl .venv/bin/python fault_guard.py      # safety guard with a faulty 
 | `exp1_real.py`, `exp2_real.py` | real-data experiments; results in `results/*.json` |
 | `mujoco_crane.py`, `mujoco_demo.py` | MuJoCo overhead crane (rail, trolley, rope, hook, slings, beam), demo and video |
 | `mujoco_closed_loop.py` | closed loop: TabPFN chooses speed and anti-sway tuning per move, vs. industry anti-sway; ZV and robust ZVD shapers |
-| `fault_guard.py` | safety guard under a faulty sway-period sensor: lowering on arrival, the settle rule, physics and TabPFN guards (single check and 1 s in a row) |
+| `fault_guard.py` | safety guard under faults (wrong period sensor, gust): lowering on arrival, the settle rule, physics and TabPFN guards (single check, 1 s in a row, plus speed check) |
 | `benchmark.py` | fair-baseline benchmark: adaptive and robust shapers, TabPFN, gradient-boosted trees, 5 seeds with 95% intervals |
 | `live_pick_place.py` | **live pick and place**: hoist lowers, grabs the beam (weld), lifts, travels, settles, places it in the other bay, releases, repeats; Enter start/stop, 1 auto / 2 manual; ←/→ change the anti-sway's assumed sling (wrong 0.5 m: 69.5 s cycle; right 2.0 m: 47 s) |
 | `live_crane.py` | **live** MuJoCo window: the crane shuttles between bays, TabPFN's 1-s-ahead ghost updates in real time; change rope/sling/payload/speed with keys (Up/Down, PgUp/PgDn, Home/End, Ins/Del) or by typing `rope 5` in the terminal |
