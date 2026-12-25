@@ -1,9 +1,9 @@
 # Crane sway with TabPFN, explained in pictures
 
-> **One line:** an overhead crane's load keeps swinging after every move. TabPFN predicts **where the load will be in
-> 1 second** and, before each move, **which anti-sway setting gives the shortest safe cycle**. No training, only
-> examples. On a real lab crane it got **3× more accurate after 5 s of a new load**; in a full-size MuJoCo crane the live
-> pick and place learned the right anti-sway setting and ran **27% faster** than the typed-in setting.
+> **One line:** an overhead crane's load keeps swinging after every move. This project explores whether TabPFN, a model that
+> learns from examples instead of training, can predict **where the load will be in 1 second** from the crane's own sensors,
+> and whether it can choose the anti-sway setting before each move. It is work in progress, tested on recorded lab-crane
+> data and in a MuJoCo simulation; the results are observations from this setup, not validated performance.
 
 Full project report (interactive, all charts): https://piranish.github.io/tabpfn-crane-antisway/docs/report.html · source [`docs/report.html`](docs/report.html)
 
@@ -33,7 +33,7 @@ The anti-sway only knows the pendulum someone **typed in**. The goal: the crane 
 
 ---
 
-## 2. The questions answered
+## 2. The questions tested
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
 
 ---
 
-## 3. The pipeline
+## 3. The proposed pipeline
 
 ```mermaid
 flowchart LR
@@ -132,17 +132,17 @@ What cranes use today: exact if the length is right, wrong when the sling or the
 
 | Test | Physics / industry | TabPFN | Where |
 |---|---|---|---|
-| Forecast, new payload (beam), after 5 s of its rows | 0.54 cm (fitted pendulum) | **0.10 cm** (3× better), 90% range holds 91% | real lab crane |
-| Forecast, hidden 2.5 m sling | 4.7 cm | **0.7 cm** | MuJoCo, 27 runs |
-| Forecast, all 81 settings | 2.2 cm | **0.8 cm** | MuJoCo playground |
-| 12 new loads, total time | 403 s | **261 s (−35%)** | MuJoCo closed loop, vs shaper set for the wrong sling |
-| Same, vs adaptive shaper (measured period), 5 seeds | **187 s** | 264 s (+41%) | MuJoCo benchmark: physics wins |
-| Live pick and place, 9 cycles | about 68 s / cycle | **49.6 s / cycle**, 7 of 9 OK | MuJoCo live |
+| Forecast, new payload (beam), after 5 s of its rows | 0.54 cm (fitted pendulum) | 0.10 cm, 90% range holds 91% | real lab crane |
+| Forecast, hidden 2.5 m sling | 4.7 cm | 0.7 cm | MuJoCo, 27 runs |
+| Forecast, all 81 settings | 2.2 cm | 0.8 cm | MuJoCo playground |
+| 12 new loads, total time | 403 s | 261 s | MuJoCo closed loop, vs shaper set for the wrong sling |
+| Same, vs adaptive shaper (measured period), 5 seeds | 187 s | 264 s | MuJoCo benchmark, 5 seeds: the adaptive shaper is faster |
+| Live pick and place, 9 cycles | about 68 s / cycle | 49.6 s / cycle, 7 of 9 OK | MuJoCo live |
 
 ```mermaid
 flowchart LR
     A["Cycle 1<br/>only commissioning rows<br/>picks 0.5 m: 23.7 s wait"] -->|"its own move<br/>joins the table"| B["Cycles 2–4<br/>tries 1.5 m and 1.0 m<br/>1.0 s and 3.0 s wait"]
-    B -->|"measured beats predicted"| C["Cycles 5–9<br/>1.5 m every time<br/>1.0 s wait, all OK"]
+    B -->|"measured result replaces the prediction"| C["Cycles 5–9<br/>1.5 m every time<br/>1.0 s wait, all OK"]
 ```
 
 ### Checks a reviewer will ask about
@@ -150,9 +150,9 @@ flowchart LR
 | Check | Answer |
 |---|---|
 | Real data? | The forecast is checked on a real lab crane; the full-size crane and closed loop are simulation. Every number says which. |
-| Fair opponent? | Physics gets a fitted pendulum length on the lab crane; with the right sling it wins, and the results show that. |
+| Fair opponent? | Physics gets a fitted pendulum length on the lab crane; with the right sling it is more accurate, and the results show that. |
 | Fewer inputs? | The forecast needs all 12 (5 nearly double the error); the anti-sway choice is as good with 3 (`ablation.py`). |
-| Safer? | Not shown: nothing collided, so the gain is time. The 99% range is used as a "clear of the racks" rule. |
+| Safer? | Not shown: nothing collided, so the differences are time. The 99% range is used as a "clear of the racks" rule. |
 | What failed? | Timing the set-down alone: the position was right, but the load still moved at 15 cm/s. |
 
 ![real crane: textbook period is wrong](figures/real_crane_period.png)

@@ -201,8 +201,8 @@ def final_card(im, d, t, dur):
     centered(d, 414, 'Next: test the forecast and safety check on a full-size crane', font(21), GOLD)
 
 
-TAKE = [('What works', TEAL, 0.05, ['Forecast 1 s ahead', 'with a 90% range', '', '~40% lower error on', 'real lab-crane data', '', 'adapts to a new load', 'in 5 s, no retraining']),
-        ('What does not', ORANGE, 0.33, ['Choosing the anti-sway', 'setting with TabPFN', '', 'a classical adaptive', 'controller is faster', '', 'so physics keeps', 'control']),
+TAKE = [('Observed', TEAL, 0.05, ['Forecast 1 s ahead', 'with a 90% range', '', 'followed the swing on', 'lab-crane data and', 'in simulation', '', 'new load: rows added,', 'no retraining']),
+        ('What did not work', ORANGE, 0.33, ['Choosing the anti-sway', 'setting with TabPFN', '', 'a classical adaptive', 'controller is faster', '', 'so physics keeps', 'control']),
         ('What comes next', GOLD, 0.6, ['Test forecast + safety', 'check on a full-size', 'crane', '', 'Limits today: real data', 'is lab-scale; full-size', 'results are simulation'])]
 
 
@@ -265,25 +265,25 @@ SCENES = [
      'Step two: TabPFN, an AI model that learns from the examples it is shown, predicts where the load will be '
      'one second ahead. Teal is TabPFN with its uncertainty range; orange is physics with the typed-in sling.',
      [(clip(p('results/clip_rope4.5_sling2.5_load0.5t_speed100.mp4'), start=1.0), 1)], None),
-    ('STEP 3 · TEST IN SIMULATION', 'Right sling typed in: physics is slightly better · wrong sling: TabPFN stays under 1 cm',
-     'Step three: we tested it on a simulated crane across 81 settings. When the typed-in sling is right, physics is slightly better. '
+    ('STEP 3 · TEST IN SIMULATION', 'Right sling typed in: physics is slightly closer · wrong sling: physics drifts, TabPFN stays close',
+     'Step three: the forecast was tested on a simulated crane across 81 settings. When the typed-in sling is right, physics is slightly closer. '
      'When it is wrong, the physics error grows to several centimetres, while TabPFN stays below one.',
      [(clip(p('results/mujoco_demo.mp4'), start=8.0, speed=1.6), 0.5), (still(p('figures/forecast_by_sling.png'), zoom=0.02), 0.5)], None),
-    ('STEP 4 · TEST ON A REAL CRANE', 'Recorded lab-crane data: ~40% lower error on an unseen cable · new load learned in 5 s',
-     'Step four: on recorded data from a real lab crane, TabPFN combined with physics cut the error on an unseen cable length by about 40 percent. '
-     'After five seconds of a new load, its error fell from 0.3 to 0.1 centimetres, with no retraining.',
+    ('STEP 4 · TEST ON A REAL CRANE', 'Recorded lab-crane data: an unseen cable length · a new load added from 5 s of rows',
+     'Step four: it was checked on recorded data from a real lab crane, on a cable length it had not seen. '
+     'As rows of a new load were added to its table, its error kept falling, with no retraining.',
      [(still(p('figures/real_crane_adaptation.png'), zoom=0.03), 1)], None),
-    ('STEP 5 · CLOSED LOOP', 'TabPFN choosing the anti-sway: 39% faster than a wrongly set controller, slower than an adaptive one',
-     'Step five: we let TabPFN choose the anti-sway setting in closed loop. It beat a wrongly set controller by 39 percent, '
-     'but a classical adaptive controller was faster still. So TabPFN should not replace the controller.',
+    ('STEP 5 · CLOSED LOOP', 'TabPFN choosing the anti-sway: a classical adaptive controller did better',
+     'Step five: TabPFN was given the anti-sway choice in closed loop. It did better than a wrongly set controller, '
+     'but a classical adaptive controller was faster. So TabPFN should not replace the controller.',
      [(clip(p('results/closed_loop.mp4'), start=0, speed=2.5), 0.35), (card(bench_card), 0.65)], None),
     ('THE PROPOSED SOLUTION', 'Physics controls the swing · TabPFN forecasts it and guards the set-down',
      'The proposed solution: an adaptive anti-sway controls the swing, and TabPFN runs alongside it, '
      'predicting the load one second ahead with an uncertainty range, to warn the operator or hold a set-down when the swing is not safe. '
      'Next, this needs testing on a full-size crane.',
      [(card(system_card), 0.72), (card(final_card), 0.28)], None),
-    ('TAKEAWAYS', 'What works, what does not, and what comes next',
-     'In short: the forecast works, on simulation and on real crane data, and choosing the anti-sway is better left to physics.',
+    ('TAKEAWAYS', 'What was observed, what did not work, and what comes next',
+     'In short: the forecast looks promising on simulation and on lab-crane data, choosing the anti-sway is better left to physics, and this is still work in progress.',
      [(card(takeaways_card), 1)], None),
     ('', '', '', [(card(end_card), 1)], 6.0),
 ]

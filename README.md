@@ -2,16 +2,16 @@
 
 **Anti-sway control for overhead cranes with TabPFN · MuJoCo simulation + real lab-crane data · Nov 2026**
 
-An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later, and tests whether it can also choose the anti-sway setting for every load.
+An overhead crane's load keeps swinging after every start and stop. Anti-sway control cancels the swing only if it knows the pendulum, including a sling length someone types in. This project turns the crane's own sensors into a table (one row every 0.1 s) and asks **TabPFN**, a model that learns from the examples it is shown instead of from training, to predict where the load will be 1 s later, and tests whether it can also choose the anti-sway setting for every load. It is exploratory work in progress: the results below are observations from a lab-scale crane and a simulation, not validated performance figures.
 
-| Predicting the swing | Adapting to a new load | Choosing the anti-sway | Still fails |
+| What was built | What was tested | What was observed (this setup) | Open questions |
 |---|---|---|---|
-| **~40%** lower 1-s error than a fitted pendulum on an unseen cable length (physics + TabPFN, real lab crane: 0.19 vs 0.34 cm). With a wrong typed-in sling, physics drifts to 4.7 cm and TabPFN stays at 0.7 cm (MuJoCo); with the right sling, physics is slightly better | **0.30 → 0.10 cm** after **5 s** of an unseen load's rows, no retraining (real lab crane) | **−39%** time vs anti-sway set for the wrong sling, **but +41% (±16%) slower than an adaptive shaper** tuned to the measured sway period (5 seeds) | **timing the set-down alone**: the position is right, but the load still moves at 15 cm/s; early cycles pick wrong settings |
+| A 1-s load forecast with a 90% range, made from the crane's own sensor rows, with no training | the forecast on recorded lab-crane data and in a MuJoCo crane; TabPFN choosing the anti-sway setting in a simulated closed loop; a forecast check at set-down | the forecast followed the swing on lab data and in simulation and took in a new load from a few seconds of its rows; for choosing the anti-sway, a classical adaptive shaper did better; timing the set-down from the forecast alone was not safe | does it hold on a full-size crane? can the forecast work as a safety guard when a sensor or load misbehaves? |
 
-| The crane | Live forecast | TabPFN chooses the anti-sway | It learns in a few cycles |
+| The crane | Live forecast | Closed-loop test | Live pick and place |
 |---|---|---|---|
 | ![crane](docs/img/crane_scene.jpg) | ![forecast](docs/img/forecast.gif) | ![closed loop](docs/img/closed_loop.jpg) | ![cycles](docs/img/live_cycles.jpg) |
-| MuJoCo overhead crane: trolley, rope, hook, slings, 2 m beam, racks beside two bays | Ghost = TabPFN's predicted load position 1 s ahead, next to the physics model | Left: industry anti-sway set for the wrong sling; right: TabPFN choosing, done in 261 s vs 403 s | Live pick and place: wrong setting in cycle 1, right setting from cycle 5, 7 of 9 OK |
+| MuJoCo overhead crane: trolley, rope, hook, slings, 2 m beam, racks beside two bays | Ghost = TabPFN's predicted load position 1 s ahead, next to the physics model | Left: industry anti-sway set for the wrong sling; right: TabPFN choosing the setting (simulation) | Live pick and place: wrong setting in cycle 1, right setting from cycle 5, 7 of 9 OK |
 
 ## Video (2 min)
 
@@ -23,7 +23,7 @@ The problem, why anti-sway fails, the tests in MuJoCo and on real lab-crane data
 
 | Page | What it covers | Live | Source |
 |---|---|---|---|
-| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html) | [`docs/report.html`](docs/report.html) |
+| **Crane Sway**: full project report | TabPFN, the crane and anti-sway, the proposed implementation, results on the real lab crane and in MuJoCo (forecast, closed loop, live pick and place, set-down timing, which inputs matter), limitations, improvements, glossary, sources | [open](https://piranish.github.io/tabpfn-crane-antisway/docs/report.html) | [`docs/report.html`](docs/report.html) |
 | **Explained in pictures** | the whole idea in diagrams | | [`EXPLAINED.md`](EXPLAINED.md) |
 | **Result files** | what each file in `results/` is and which script made it | | [`results/README.md`](results/README.md) |
 
@@ -33,11 +33,11 @@ Also: dataset search and credit [`DATASETS.md`](DATASETS.md).
 
 ## The idea in four sentences
 
-A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. It predicts the swing far better than the physics model when the sling is unknown, and it adapts to a new load by adding rows. But a fair benchmark shows that **choosing the anti-sway is better left to physics**: a classical shaper tuned to the measured sway period beats it, and timing the set-down alone does not work. TabPFN's value is the forecast and its uncertainty, best as a correction on top of physics.
+A crane already measures what a prediction needs: the rope angle, the trolley and hoist encoders, the load cell and its own planned move. These are written down as one row every 0.1 s and give the crane's past rows to TabPFN as examples. TabPFN then reads the live row and, by analogy with the examples, says where the load will be 1 s later (with a range), and before each move it predicts the wait for every anti-sway setting so the crane can take the shortest safe one. In this setup it followed the swing more closely than the physics model when the sling length was unknown, and it took in a new load by adding rows. A benchmark with fair baselines shows that **choosing the anti-sway is better left to physics**: a classical shaper tuned to the measured sway period did better, and timing the set-down alone did not work. TabPFN's possible role is the forecast and its uncertainty, as a layer on top of physics.
 
 ## Proposed system
 
-The results point to one design: **physics controls the swing, TabPFN forecasts it.**
+The tests so far point to one design worth exploring: **physics controls the swing, TabPFN forecasts it.**
 
 ```mermaid
 flowchart LR
@@ -50,8 +50,8 @@ flowchart LR
 
 | Part | Evidence | Status |
 |---|---|---|
-| Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed benchmark: 187 s for 12 loads | tested in simulation |
-| TabPFN forecast with 90% range | ~40% lower error than a fitted pendulum on an unseen real-crane cable; 0.30 → 0.10 cm after 5 s of a new load, its 90% range holding 91% of the time | tested on real lab-crane data and in simulation |
+| Adaptive anti-sway (ZV shaper, measured period) | fastest strategy in the 5-seed simulation benchmark | tested in simulation |
+| TabPFN forecast with 90% range | followed the swing on recorded lab-crane data and in simulation, and took in a new load from 5 s of its rows (results 1–4) | tested on real lab-crane data and in simulation |
 | Safety check on the forecast | as a speed-up on top of adaptive anti-sway: no gain. 8 of 12 loads are already settled on arrival; on the other 4, early release saves ~1.5 s each but only 1 of 4 touches down below 5 cm/s (physics gate: 2 of 4) | keep it as a guard (warn or hold), not a speed-up; the guard against faults (wrong period sensor, gusts) is not tested yet |
 
 ## Background
@@ -83,7 +83,7 @@ TabPFN (Tabular Prior-data Fitted Network) is a transformer pre-trained once on 
 
 The **sling length is never an input**: TabPFN reads it from how the load moves.
 
-## How it works
+## How the proposed implementation works
 
 ```mermaid
 flowchart LR
@@ -131,6 +131,8 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 
 ## Results
 
+*Observations from this setup (recorded lab-crane data and a MuJoCo simulation), not validated on a full-size crane.*
+
 **1 · Forecast on the real lab crane.** Mean error at the payload 1 s ahead (cm), whole runs held out:
 
 | Held out | Fitted pendulum | Standard ML (boosted trees) | TabPFN | Physics + TabPFN |
@@ -139,9 +141,9 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | new payload (beam) | 0.57 | 0.48 | **0.35** | 0.36 |
 | hoisting during travel | 0.82 | 1.20 | 0.81 | **0.78** |
 
-**2 · Adapting to the unseen beam.** After 5 s of its rows: TabPFN 0.30 → **0.10 cm**, its 90% range from 32% to 91% reliable; trees 0.37 cm, refitted pendulum 0.50 cm.
+**2 · Adapting to the unseen beam.** After 5 s of its rows: TabPFN 0.30 → 0.10 cm, its 90% range from 32% to 91% reliable; trees 0.37 cm, refitted pendulum 0.50 cm.
 
-**3–4 · Full-size crane (MuJoCo).** Over 81 settings: TabPFN **0.8 cm** vs physics 2.2 cm. Hidden 2.5 m sling: **0.7** vs 4.7 cm. Short sling (typed value right): physics wins, 0.73 vs 0.94 cm.
+**3–4 · Full-size crane (MuJoCo).** Over 81 settings: TabPFN 0.8 cm vs physics 2.2 cm. Hidden 2.5 m sling: 0.7 vs 4.7 cm. Short sling (typed value right): physics is closer, 0.73 vs 0.94 cm.
 
 **5 · Inputs.** The forecast needs all 12 (5 "physics" inputs nearly double the error); the anti-sway choice is as good with 3 (sway period, speed, tuning error).
 
@@ -151,7 +153,7 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 |---|---|---|---|---|
 | Industry anti-sway (set for 0.5 m) | 403 s | 107 | 19.9 s | 0 |
 | Slow and safe (40%) | 333 s | 130 | 1.5 s | 0 |
-| **TabPFN chooses** | **261 s** | **166** | 7.4 s | 0 |
+| TabPFN chooses | 261 s | 166 | 7.4 s | 0 |
 
 **6b · Fair baselines, 5 seeds × 12 loads** (mean ± 95% interval; all collision-free). The comparison above uses a shaper set for the wrong sling. A real controller can do better with the **same signal TabPFN gets**, the lift-off sway period:
 
@@ -166,13 +168,13 @@ choice:       shortest (shaper delay + wait) whose 99% swing < 0.45 m      setti
 | TabPFN chooses, measured-period shaper allowed | 261 ± 19 s | 166 | 0.20 m |
 | Gradient-boosted trees choose | 277 ± 42 s | 158 | 0.21 m |
 
-Paired per seed, TabPFN takes **+41% ± 16%** longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length beats it. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (results 1–4), not replacing the shaper.
+Paired per seed, TabPFN took +41% ± 16% longer than the adaptive ZV shaper and +25% ± 12% longer than adaptive ZVD. Even the robust shaper with the *wrong* length was faster. Trees and TabPFN are not significantly different here. Seed 7 reproduces the original 261 s. Conclusion: once the sway period is measured, physics already knows the pendulum, and the learned decider adds nothing; TabPFN's place is predicting the swing (results 1–4), not replacing the shaper.
 
 **7 · Timing the set-down.** TabPFN put the touchdown inside ±5 cm on 12/12 moves (physics 4/12), but every early touchdown still moved 13–15 cm/s sideways: not safe. The swing has to be killed. On top of the adaptive shaper (`--adaptive`, same 12 loads) there is little left to gain: 8 of 12 loads are settled on arrival, and on the other 4 the forecast gate saves 6.2 s in total but only 1 of 4 touchdowns is below 5 cm/s (physics with the measured period: 7.1 s, 2 of 4). The forecast's role at set-down is a guard, not a speed-up.
 
-**8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean **49.6 s** vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
+**8 · Live pick and place** (real sling 2.0 m): 9 cycles, settings 0.5, 1.5, 1.5, 1.0, then 1.5 m for the rest; mean 49.6 s vs about 68 s with the typed-in 0.5 m; 7 of 9 placed within ±5 cm.
 
-**Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each except the 5-seed benchmark (6b); a classical adaptive shaper beats TabPFN at choosing the anti-sway; no strategy collided, so the gain shown is time, not safety; TabPFN-3.5 weights are non-commercial.
+**Limits:** real data is a lab-scale crane; the full-size results are simulation, one seed each except the 5-seed benchmark (6b); a classical adaptive shaper did better than TabPFN at choosing the anti-sway; no strategy collided, so the differences shown are time, not safety; TabPFN-3.5 weights are non-commercial.
 
 ## Run the live demo on another machine
 

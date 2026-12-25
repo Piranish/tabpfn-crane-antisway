@@ -66,7 +66,7 @@ def adaptation():
     for i, r in zip(xs, c): ax.text(i, -0.075, f"{round(100 * r['+1.0s']['coverage90'])}%", ha='center', color=TAB, fontsize=10)
     ax.set_xticks(list(xs)); ax.set_xticklabels([f'{v:g} s' for v in s]); ax.set_ylim(-0.1, 0.85)
     ax.set_xlabel('seconds of the new load added to the table   (teal % = how often TabPFN\'s 90% range held)'); ax.set_ylabel('error 1 s ahead (cm at the load)')
-    ax.set_title('Real lab crane, unseen beam: 3× better after 5 s, no retraining', loc='left', fontsize=13); ax.legend(frameon=False, loc='upper right', ncol=2, fontsize=11)
+    ax.set_title('Real lab crane, unseen beam: error as its rows are added, no retraining', loc='left', fontsize=13); ax.legend(frameon=False, loc='upper right', ncol=2, fontsize=11)
     save(fig, 'real_crane_adaptation.png')
 
 
@@ -79,7 +79,7 @@ def forecast_by_sling():
     for i, r in enumerate(e):
         ax.text(i - wdt / 2, r['physics_cm'] + 0.08, f"{r['physics_cm']:.1f}", ha='center', color=PHYS); ax.text(i + wdt / 2, r['tabpfn_cm'] + 0.08, f"{r['tabpfn_cm']:.1f}", ha='center', color=TAB)
     ax.set_xticks(x); ax.set_xticklabels([f"real sling {r['value']:g} m" for r in e]); ax.set_ylabel('error 1 s ahead (cm)')
-    ax.set_title('MuJoCo crane: the hidden sling breaks physics, not TabPFN', loc='left', fontsize=13); ax.legend(frameon=False); save(fig, 'forecast_by_sling.png')
+    ax.set_title('MuJoCo crane: 1-s forecast error vs the hidden sling length', loc='left', fontsize=13); ax.legend(frameon=False); save(fig, 'forecast_by_sling.png')
 
 
 def closed_loop():
@@ -100,7 +100,7 @@ def live():
         ax.text(i, r['cycle_s'] + 1.2, f"{r['antisway']:g} m", ha='center', fontsize=11, color=INK)
         ax.text(i, 3, 'OK' if r['ok'] else 'MISS', ha='center', color='white', fontsize=10, fontweight='bold')
     ax.set_xticks(x); ax.set_xlabel('cycle (label = anti-sway setting TabPFN chose)'); ax.set_ylabel('cycle time (s)'); ax.set_ylim(0, 82)
-    ax.set_title(f"Live pick and place: learns the setting, then {sum(r['ok'] for r in c)}/{len(c)} OK, {run['mean_cycle_s']} s average", loc='left', fontsize=13)
+    ax.set_title(f"Live pick and place (simulation): setting per cycle, {sum(r['ok'] for r in c)}/{len(c)} OK, {run['mean_cycle_s']} s average", loc='left', fontsize=13)
     save(fig, 'live_cycles.png')
 
 
