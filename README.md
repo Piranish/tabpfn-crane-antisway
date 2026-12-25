@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/26c5d3f7-ae99-4d70-8054-691655fae29e
-
 # Can a table steady a crane?
 
 **Predicting where a crane's swinging load will be one second from now, using data the crane already records.**
@@ -14,7 +10,7 @@ Personal project, in progress since Nov 2026 · tested on recorded data from a s
 
 ### ▶ Explainer video (2 min)
 
-https://github.com/user-attachments/assets/f6f51880-5eaf-4d79-bb7c-df5b5acb7475
+https://github.com/user-attachments/assets/26c5d3f7-ae99-4d70-8054-691655fae29e
 
 <sub>Player not loading? [Watch it in the browser](https://piranish.github.io/tabpfn-crane-antisway/results/explainer.mp4).</sub>
 
